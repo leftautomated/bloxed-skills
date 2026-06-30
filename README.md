@@ -2,6 +2,25 @@
 
 Bloxed is a Roblox game development skill for AI coding agents. It helps agents plan, build, debug, review, secure, optimize, and ship Roblox experiences using current Roblox Creator Hub docs instead of stale API memory.
 
+## Coding Agent Prompt
+
+If you want a coding agent to install or update Bloxed for you, give it this prompt:
+
+```text
+Install or update the Bloxed skill for this coding agent.
+
+Use skills.sh to check whether the `bloxed` skill is already installed. If it is installed, update it with the appropriate command:
+
+- Project install: `npx skills update bloxed -y`
+- Global install: `npx skills update bloxed -g -y`
+
+If it is not installed, install it from `leftautomated/bloxed-skills` with `--skill bloxed`. Use a project install unless I ask for a global agent install; for a global Codex install, run:
+
+`npx skills add leftautomated/bloxed-skills --skill bloxed -g -a codex -y`
+
+Afterward, verify that `$bloxed` is available.
+```
+
 ## Install
 
 Install with `skills.sh`:
