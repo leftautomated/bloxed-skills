@@ -1,0 +1,377 @@
+#!/usr/bin/env python3
+"""Deterministic evals for the Bloxed skill package."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+
+
+CASES = [
+    {
+        "id": "new_game_simulator",
+        "prompt": "Build a Roblox simulator game with pets, upgrades, saving, and a first playable loop.",
+        "intent": "bloxed:new-game",
+        "refs": ["game-design.md", "tooling-projects.md", "architecture.md", "validation-loops.md"],
+    },
+    {
+        "id": "datastore_feature",
+        "prompt": "Add safe player inventory saving with DataStores and schema migration.",
+        "intent": "bloxed:feature",
+        "refs": ["architecture.md", "subsystems.md", "validation-loops.md"],
+    },
+    {
+        "id": "remote_security_review",
+        "prompt": "Security review the RemoteEvents for currency exploits and purchase duplication.",
+        "intent": "bloxed:security",
+        "refs": ["architecture.md", "subsystems.md", "validation-loops.md"],
+    },
+    {
+        "id": "studio_mcp_debug",
+        "prompt": "Use Studio MCP to inspect Explorer, run a playtest, and debug this broken LocalScript.",
+        "intent": "bloxed:debug",
+        "refs": ["studio-mcp.md", "validation-loops.md"],
+    },
+    {
+        "id": "performance_pass",
+        "prompt": "Players report lag around NPC pathfinding and particle effects; profile and optimize it.",
+        "intent": "bloxed:performance",
+        "refs": ["subsystems.md", "studio-mcp.md", "validation-loops.md"],
+    },
+    {
+        "id": "current_api_lookup",
+        "prompt": "What is the current Roblox API for deprecated BodyVelocity replacements?",
+        "intent": "bloxed:docs",
+        "refs": ["current-docs.md"],
+    },
+    {
+        "id": "ship_release",
+        "prompt": "Prepare this Roblox game for publishing with rollback, monetization checks, and launch validation.",
+        "intent": "bloxed:ship",
+        "refs": ["game-design.md", "subsystems.md", "validation-loops.md"],
+    },
+]
+
+
+REQUIRED_DESCRIPTION_TERMS = [
+    "Roblox Studio",
+    "Luau",
+    "Rojo",
+    "DataStores",
+    "remotes",
+    "monetization",
+    "Open Cloud",
+    "performance",
+    "security",
+]
+
+REQUIRED_DOC_URLS = [
+    "https://create.roblox.com/docs/llms.txt",
+    "https://create.roblox.com/docs/reference/engine/llms.txt",
+    "https://create.roblox.com/docs/cloud/llms.txt",
+    "https://create.roblox.com/docs/reference/engine/deprecated.md",
+    "https://developers.openai.com/codex/skills",
+    "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+]
+
+REQUIRED_README_SNIPPETS = [
+    "npx skills add leftautomated/bloxed-skills --skill bloxed",
+    "npx skills add leftautomated/bloxed-skills --skill bloxed -g -a codex -y",
+    "npx skills add https://github.com/leftautomated/bloxed-skills --skill bloxed",
+    "npx skills add . --list",
+    "python3 bloxed/scripts/eval_bloxed.py bloxed",
+]
+
+
+@dataclass
+class Result:
+    name: str
+    ok: bool
+    detail: str
+
+
+def read(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def parse_frontmatter(skill_md: str) -> dict[str, str]:
+    match = re.match(r"^---\n(.*?)\n---\n", skill_md, re.DOTALL)
+    if not match:
+        return {}
+    fields: dict[str, str] = {}
+    for line in match.group(1).splitlines():
+        if ":" in line:
+            key, value = line.split(":", 1)
+            fields[key.strip()] = value.strip()
+    return fields
+
+
+def parse_router(skill_md: str) -> dict[str, str]:
+    router: dict[str, str] = {}
+    for line in skill_md.splitlines():
+        match = re.match(r"^\|\s*`(bloxed:[^`]+)`\s*\|\s*([^|]+)\|", line)
+        if match:
+            router[match.group(1)] = match.group(2)
+    return router
+
+
+def linked_reference_files(skill_md: str) -> set[str]:
+    return set(re.findall(r"\[references/([^)\]]+\.md)\]\(references/[^)\]]+\.md\)", skill_md))
+
+
+def result(name: str, ok: bool, detail: str) -> Result:
+    return Result(name=name, ok=ok, detail=detail)
+
+
+def check_metadata(skill_dir: Path, skill_md: str) -> list[Result]:
+    fields = parse_frontmatter(skill_md)
+    description = fields.get("description", "")
+    checks = [
+        result("frontmatter.name", fields.get("name") == "bloxed", "name is bloxed"),
+        result("frontmatter.description", bool(description), "description is present"),
+        result("no.todo", "TODO" not in skill_md, "SKILL.md has no TODO placeholders"),
+    ]
+    for term in REQUIRED_DESCRIPTION_TERMS:
+        checks.append(
+            result(
+                f"description.term.{term}",
+                term.lower() in description.lower(),
+                f"description mentions {term}",
+            )
+        )
+
+    openai_yaml = read(skill_dir / "agents" / "openai.yaml")
+    checks.append(
+        result(
+            "openai.default_prompt",
+            "Use $bloxed" in openai_yaml,
+            "default prompt explicitly invokes $bloxed",
+        )
+    )
+    return checks
+
+
+def check_router_and_refs(skill_dir: Path, skill_md: str) -> list[Result]:
+    router = parse_router(skill_md)
+    checks: list[Result] = []
+    for case in CASES:
+        intent = case["intent"]
+        refs = case["refs"]
+        router_text = router.get(intent, "")
+        checks.append(result(f"case.{case['id']}.intent", intent in router, f"{intent} exists"))
+        for ref_name in refs:
+            checks.append(
+                result(
+                    f"case.{case['id']}.ref.{ref_name}",
+                    ref_name in router_text and (skill_dir / "references" / ref_name).exists(),
+                    f"{intent} routes to existing {ref_name}",
+                )
+            )
+
+    linked_refs = linked_reference_files(skill_md)
+    for ref_name in sorted(linked_refs):
+        checks.append(
+            result(
+                f"reference.link.{ref_name}",
+                (skill_dir / "references" / ref_name).exists(),
+                f"linked reference exists: {ref_name}",
+            )
+        )
+
+    reference_files = {path.name for path in (skill_dir / "references").glob("*.md")}
+    for ref_name in sorted(reference_files):
+        checks.append(
+            result(
+                f"reference.mapped.{ref_name}",
+                ref_name in skill_md,
+                f"reference is discoverable from SKILL.md: {ref_name}",
+            )
+        )
+    return checks
+
+
+def check_current_docs(skill_dir: Path) -> list[Result]:
+    text = read(skill_dir / "references" / "current-docs.md")
+    checks = [
+        result(
+            "docs.engine-vs-open-cloud",
+            "Engine APIs" in text and "Open Cloud APIs" in text and "Do not mix them" in text,
+            "Engine/Open Cloud boundary is explicit",
+        )
+    ]
+    for url in REQUIRED_DOC_URLS:
+        checks.append(result(f"docs.url.{url}", url in text, f"contains {url}"))
+    return checks
+
+
+def check_doctor(skill_dir: Path) -> list[Result]:
+    with tempfile.TemporaryDirectory(prefix="bloxed-eval-") as tmp:
+        root = Path(tmp)
+        (root / "default.project.json").write_text(
+            json.dumps(
+                {
+                    "name": "eval-place",
+                    "tree": {
+                        "$className": "DataModel",
+                        "ServerScriptService": {"$path": "src/server"},
+                        "ReplicatedStorage": {"$path": "src/shared"},
+                        "StarterPlayer": {
+                            "StarterPlayerScripts": {"$path": "src/client"},
+                        },
+                    },
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        (root / "aftman.toml").write_text("[tools]\nrojo = \"rojo-rbx/rojo@7.4.4\"\n", encoding="utf-8")
+        (root / "package.json").write_text(
+            json.dumps({"scripts": {"build": "rojo build default.project.json -o game.rbxlx"}}),
+            encoding="utf-8",
+        )
+        (root / "src" / "server").mkdir(parents=True)
+        (root / "src" / "client").mkdir(parents=True)
+        (root / "src" / "shared").mkdir(parents=True)
+
+        proc = subprocess.run(
+            [sys.executable, str(skill_dir / "scripts" / "bloxed_doctor.py"), str(root), "--json", "--limit", "5"],
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        checks = [
+            result("doctor.exit", proc.returncode == 0, f"exit code {proc.returncode}"),
+        ]
+        if proc.returncode != 0:
+            checks.append(result("doctor.stderr", False, proc.stderr.strip() or "doctor failed"))
+            return checks
+
+        data = json.loads(proc.stdout)
+        checks.extend(
+            [
+                result("doctor.rojo.detected", data["files"]["rojo_projects"] == ["default.project.json"], "detects Rojo project"),
+                result("doctor.aftman.detected", data["files"]["aftman"] == ["aftman.toml"], "detects Aftman"),
+                result("doctor.services", "ServerScriptService" in data["rojo"][0]["services"], "summarizes Rojo services"),
+                result("doctor.scripts", data["package_scripts"].get("build", "").startswith("rojo build"), "summarizes package scripts"),
+            ]
+        )
+        return checks
+
+
+def check_repo_shareability(skill_dir: Path) -> list[Result]:
+    repo_root = skill_dir.parent
+    checks: list[Result] = []
+
+    readme_path = repo_root / "README.md"
+    manifest_path = repo_root / "skills.sh.json"
+    workflow_path = repo_root / ".github" / "workflows" / "ci.yml"
+    gitignore_path = repo_root / ".gitignore"
+
+    if not readme_path.exists() and not manifest_path.exists():
+        return [
+            result(
+                "repo.context",
+                True,
+                "source-repository files not present; skipping shareability checks for installed skill copy",
+            )
+        ]
+
+    checks.append(result("repo.readme.exists", readme_path.exists(), "README.md exists"))
+    if readme_path.exists():
+        readme = read(readme_path)
+        for snippet in REQUIRED_README_SNIPPETS:
+            checks.append(result(f"repo.readme.snippet.{snippet}", snippet in readme, f"README contains `{snippet}`"))
+        checks.append(result("repo.readme.no-todo", "TODO" not in readme, "README has no TODO placeholders"))
+
+    checks.append(result("repo.skills_manifest.exists", manifest_path.exists(), "skills.sh.json exists"))
+    if manifest_path.exists():
+        try:
+            manifest = json.loads(read(manifest_path))
+            grouped_skills = [
+                skill
+                for grouping in manifest.get("groupings", [])
+                for skill in grouping.get("skills", [])
+            ]
+            checks.extend(
+                [
+                    result("repo.skills_manifest.schema", "$schema" in manifest, "manifest declares a schema"),
+                    result("repo.skills_manifest.includes_bloxed", "bloxed" in grouped_skills, "manifest lists bloxed"),
+                ]
+            )
+        except json.JSONDecodeError as exc:
+            checks.append(result("repo.skills_manifest.json", False, f"manifest JSON parse failed: {exc}"))
+
+    checks.append(result("repo.ci.exists", workflow_path.exists(), "CI workflow exists"))
+    if workflow_path.exists():
+        workflow = read(workflow_path)
+        checks.extend(
+            [
+                result("repo.ci.runs_eval", "eval_bloxed.py" in workflow, "CI runs eval_bloxed.py"),
+                result("repo.ci.runs_skills_list", "skills add . --list" in workflow, "CI verifies skills.sh discovery"),
+            ]
+        )
+
+    checks.append(result("repo.gitignore.exists", gitignore_path.exists(), ".gitignore exists"))
+    if gitignore_path.exists():
+        gitignore = read(gitignore_path)
+        checks.extend(
+            [
+                result("repo.gitignore.agents", ".agents/" in gitignore, ".gitignore excludes local skills installs"),
+                result("repo.gitignore.skills_lock", "skills-lock.json" in gitignore, ".gitignore excludes consumer skills locks"),
+                result("repo.gitignore.pycache", "__pycache__/" in gitignore, ".gitignore excludes Python caches"),
+            ]
+        )
+
+    generated = [
+        path
+        for path in repo_root.rglob("*")
+        if "__pycache__" in path.parts
+        or path.suffix == ".pyc"
+        or ".agents" in path.parts
+        or path.name == "skills-lock.json"
+    ]
+    checks.append(result("repo.generated_files.clean", not generated, "no generated install/cache files are present"))
+
+    for script_name in ["bloxed_doctor.py", "eval_bloxed.py"]:
+        script_path = skill_dir / "scripts" / script_name
+        executable = os.access(script_path, os.X_OK)
+        checks.append(result(f"repo.script_executable.{script_name}", executable, f"{script_name} is executable"))
+
+    return checks
+
+
+def main() -> int:
+    skill_dir = Path(sys.argv[1]).expanduser().resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]
+    skill_md_path = skill_dir / "SKILL.md"
+    if not skill_md_path.exists():
+        print(f"Missing SKILL.md at {skill_md_path}", file=sys.stderr)
+        return 2
+
+    skill_md = read(skill_md_path)
+    checks = []
+    checks.extend(check_metadata(skill_dir, skill_md))
+    checks.extend(check_router_and_refs(skill_dir, skill_md))
+    checks.extend(check_current_docs(skill_dir))
+    checks.extend(check_doctor(skill_dir))
+    checks.extend(check_repo_shareability(skill_dir))
+
+    failures = [item for item in checks if not item.ok]
+    for item in checks:
+        mark = "PASS" if item.ok else "FAIL"
+        print(f"{mark} {item.name}: {item.detail}")
+
+    print()
+    print(f"{len(checks) - len(failures)}/{len(checks)} checks passed")
+    if failures:
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
