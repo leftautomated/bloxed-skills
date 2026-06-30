@@ -43,8 +43,21 @@ For each RemoteEvent or RemoteFunction, define:
 - Ownership checks.
 - Failure response.
 - Logging or analytics event if it affects economy, purchases, or moderation.
+- Trace context if the remote leads to persistence, purchase grants, teleport, external HTTP, or hard-to-reproduce state changes.
 
 RemoteFunctions can hang the caller; prefer RemoteEvents plus server acknowledgement for long or fallible operations.
+
+## Traceability
+
+Complex flows should carry a small server-owned context table through modules so debugging has enough context without trusting the client:
+
+- Stable operation name.
+- Server-generated trace or correlation ID.
+- `game.JobId`, place/version when available, and retry attempt.
+- Player user ID only where needed and never in public error messages.
+- Downstream dependency name: DataStore, MemoryStore, Marketplace, Teleport, HttpService, Open Cloud, or backend endpoint.
+
+Keep production error and warning messages stable for Roblox Error Report grouping. Put high-cardinality details in server-only telemetry, backend logs, or gated debug output instead of embedding them in `warn()` or `error()` messages.
 
 ## Persistence
 
@@ -92,3 +105,4 @@ Add server-side type checks, range checks, ownership checks, cooldowns, spatial 
 - Keep user-facing failure states recoverable.
 - Add idempotency for purchases and one-time rewards.
 - Prefer config-driven live values for balance, but keep server validation in code.
+- For external HTTP/backends, add timeouts, retries with backoff, circuit breakers, and degraded modes that do not break unrelated gameplay.

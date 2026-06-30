@@ -44,6 +44,7 @@ Review:
 - Admin/debug remotes.
 - Teleport handoff data.
 - External HTTP/Open Cloud secrets.
+- Secrets Store usage and domain restrictions.
 - Rate limits and spam resistance.
 
 Findings should include exploit path, impact, fix, and verification.
@@ -56,6 +57,15 @@ Findings should include exploit path, impact, fix, and verification.
 4. Re-measure after the change.
 
 Avoid optimizing unmeasured code unless the issue is a known correctness risk.
+
+## Observability Loop
+
+1. Name the operation and expected trace context.
+2. Verify stable `warn()`/`error()` messages and avoid user IDs, coordinates, timestamps, URLs, or item IDs in production messages.
+3. Check that analytics events fire after successful operations, not attempted operations, unless tracking attempts is intentional.
+4. Confirm DataStore, MemoryStore, HttpService, Marketplace, and Teleport failures have explicit status handling and user-safe fallback.
+5. Use Studio Output, Developer Console, Script Profiler, MicroProfiler, Error Report, DataStore observability, and MemoryStore observability before adding custom telemetry.
+6. For external telemetry or backends, confirm trace IDs propagate to HTTP headers and backend logs.
 
 ## Persistence Loop
 
@@ -72,6 +82,19 @@ Test:
 
 Use a test place and non-production keys.
 
+## External Service Loop
+
+Review:
+
+- Whether Roblox-native services or Open Cloud can satisfy the requirement without an external database.
+- Server-only `HttpService` boundary and no client-side secrets.
+- Secrets Store configuration for live and local testing.
+- Request schema validation, idempotency keys, retry/backoff, timeout, circuit breaker, and degraded mode.
+- Backend authentication, authorization, audit logging, rate limits, privacy, and deletion plan.
+- Load and rate behavior under expected CCU.
+
+Do not make an external backend authoritative for gameplay state without a rollback and reconciliation plan.
+
 ## Publish Loop
 
 Before shipping:
@@ -82,6 +105,7 @@ Before shipping:
 - Purchases tested with current Roblox test procedures.
 - Rollback path exists.
 - Feature flags or kill switches exist for risky live systems.
+- Error Report, Analytics, DataStore observability, and MemoryStore observability checks are assigned for post-release monitoring.
 - Release notes and known risks are documented.
 
 Do not publish from an agent session without explicit user approval.

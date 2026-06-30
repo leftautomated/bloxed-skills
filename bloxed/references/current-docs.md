@@ -13,6 +13,15 @@ Start from the live agent index:
 - AI coding harness / Studio MCP: https://create.roblox.com/docs/en-us/ai/build.md
 - Script Sync: https://create.roblox.com/docs/en-us/scripting/sync.md
 - External tools: https://create.roblox.com/docs/en-us/projects/external-tools.md
+- Cloud service chooser: https://create.roblox.com/docs/en-us/cloud-services/data-stores-vs-memory-stores
+- In-game HTTP requests: https://create.roblox.com/docs/en-us/cloud-services/http-service
+- Secrets Store: https://create.roblox.com/docs/en-us/cloud-services/secrets
+- DataStore observability: https://create.roblox.com/docs/en-us/cloud-services/data-stores/observability
+- MemoryStore observability: https://create.roblox.com/docs/en-us/cloud-services/memory-stores/observability
+- Analytics overview: https://create.roblox.com/docs/en-us/production/analytics
+- Analytics event types: https://create.roblox.com/docs/en-us/production/analytics/event-types
+- Error Report: https://create.roblox.com/docs/en-us/production/analytics/error-report
+- Experience configs: https://create.roblox.com/docs/en-us/production/configs
 
 The Roblox index explicitly separates Engine APIs from Open Cloud APIs. Engine APIs are Luau objects accessed inside an experience with `game:GetService()` and other runtime objects. Open Cloud APIs are HTTP endpoints called from external servers or tools. Do not mix them.
 
@@ -22,8 +31,10 @@ The Roblox index explicitly separates Engine APIs from Open Cloud APIs. Engine A
 2. For Luau scripts inside experiences, route to `https://create.roblox.com/docs/reference/engine/llms.txt`, then fetch the specific class, enum, datatype, library, or global page.
 3. For external server/tool integrations, route to `https://create.roblox.com/docs/cloud/llms.txt`, then fetch the specific Open Cloud endpoint or guide.
 4. Check `https://create.roblox.com/docs/reference/engine/deprecated.md` before using older APIs found in examples or legacy code.
-5. For policies, purchases, subscriptions, ads, paid random items, data privacy, safety, or compliance, fetch the current official page before answering.
-6. If live browsing is unavailable, say that exact API details were not refreshed and implement the most conservative pattern.
+5. For in-experience external calls, fetch current `HttpService` and Secrets Store docs before implementing request headers, limits, or secret handling.
+6. For analytics, liveops, release monitoring, or debugging guidance, fetch current Analytics, Error Report, DataStore observability, and MemoryStore observability docs.
+7. For policies, purchases, subscriptions, ads, paid random items, data privacy, safety, or compliance, fetch the current official page before answering.
+8. If live browsing is unavailable, say that exact API details were not refreshed and implement the most conservative pattern.
 
 ## Common Modernization Checks
 

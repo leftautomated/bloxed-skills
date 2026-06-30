@@ -45,6 +45,18 @@ CASES = [
         "refs": ["subsystems.md", "studio-mcp.md", "validation-loops.md"],
     },
     {
+        "id": "observability_traceability",
+        "prompt": "Make inventory save failures traceable across RemoteEvents, DataStores, Error Report, and live dashboards.",
+        "intent": "bloxed:observability",
+        "refs": ["observability-external-services.md", "architecture.md", "validation-loops.md"],
+    },
+    {
+        "id": "external_backend_decision",
+        "prompt": "Should this Roblox game connect to an external Postgres database for inventory and moderation dashboards?",
+        "intent": "bloxed:external",
+        "refs": ["observability-external-services.md", "current-docs.md", "architecture.md"],
+    },
+    {
         "id": "current_api_lookup",
         "prompt": "What is the current Roblox API for deprecated BodyVelocity replacements?",
         "intent": "bloxed:docs",
@@ -67,6 +79,9 @@ REQUIRED_DESCRIPTION_TERMS = [
     "remotes",
     "monetization",
     "Open Cloud",
+    "HttpService",
+    "observability",
+    "external services",
     "performance",
     "security",
 ]
@@ -76,6 +91,14 @@ REQUIRED_DOC_URLS = [
     "https://create.roblox.com/docs/reference/engine/llms.txt",
     "https://create.roblox.com/docs/cloud/llms.txt",
     "https://create.roblox.com/docs/reference/engine/deprecated.md",
+    "https://create.roblox.com/docs/en-us/cloud-services/data-stores-vs-memory-stores",
+    "https://create.roblox.com/docs/en-us/cloud-services/http-service",
+    "https://create.roblox.com/docs/en-us/cloud-services/secrets",
+    "https://create.roblox.com/docs/en-us/cloud-services/data-stores/observability",
+    "https://create.roblox.com/docs/en-us/cloud-services/memory-stores/observability",
+    "https://create.roblox.com/docs/en-us/production/analytics",
+    "https://create.roblox.com/docs/en-us/production/analytics/event-types",
+    "https://create.roblox.com/docs/en-us/production/analytics/error-report",
     "https://developers.openai.com/codex/skills",
     "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
 ]
@@ -209,6 +232,37 @@ def check_current_docs(skill_dir: Path) -> list[Result]:
     ]
     for url in REQUIRED_DOC_URLS:
         checks.append(result(f"docs.url.{url}", url in text, f"contains {url}"))
+    return checks
+
+
+def check_observability_guidance(skill_dir: Path) -> list[Result]:
+    path = skill_dir / "references" / "observability-external-services.md"
+    if not path.exists():
+        return [result("observability.reference.exists", False, "observability reference exists")]
+
+    text = read(path)
+    phrases = [
+        ("native_first", "Default to Roblox-native services"),
+        ("datastore", "DataStoreService"),
+        ("memorystore", "MemoryStoreService"),
+        ("configs", "experience configs"),
+        ("secrets_store", "Secrets Store"),
+        ("error_report", "Error Report"),
+        ("analytics_service", "AnalyticsService"),
+        ("trace_context", "TraceContext"),
+        ("stable_errors", "Keep production `error()` and `warn()` messages stable"),
+        ("httpservice", "server-only `HttpService`"),
+        ("external_database", "external database"),
+        ("not_default", "not as the default gameplay data store"),
+        ("idempotency", "idempotency"),
+        ("circuit_breaker", "circuit breaker"),
+        ("datastore_observability", "DataStore observability"),
+        ("memorystore_observability", "MemoryStore observability"),
+    ]
+
+    checks = [result("observability.reference.exists", True, "observability reference exists")]
+    for name, phrase in phrases:
+        checks.append(result(f"observability.{name}", phrase in text, f"contains `{phrase}`"))
     return checks
 
 
@@ -360,6 +414,7 @@ def main() -> int:
     checks.extend(check_metadata(skill_dir, skill_md))
     checks.extend(check_router_and_refs(skill_dir, skill_md))
     checks.extend(check_current_docs(skill_dir))
+    checks.extend(check_observability_guidance(skill_dir))
     checks.extend(check_doctor(skill_dir))
     checks.extend(check_repo_shareability(skill_dir))
 

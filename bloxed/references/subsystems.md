@@ -7,6 +7,7 @@ Use this reference after identifying the system being designed, changed, or revi
 Use for player data, settings, inventory, stats, progress, leaderboards, bans, and cross-server state.
 
 - Choose DataStore for durable data, OrderedDataStore for sorted leaderboards, MemoryStore for short-lived cross-server coordination, and Open Cloud for external management.
+- Use Configs for read-only live tuning and Secrets Store for external API credentials.
 - Prefer profile/session-lock patterns for player state.
 - Use `UpdateAsync` for concurrent mutation.
 - Keep transforms pure and non-yielding.
@@ -92,6 +93,18 @@ Use for CI/CD, asset upload, experience configuration, external moderation tools
 - Keep API keys and OAuth secrets outside Roblox clients and source control.
 - Use least-privilege keys and rotate compromised credentials.
 - For in-experience calls to your own backend, use HttpService and server-only code.
+- Prefer Roblox-native services for gameplay state. Add external databases only when the requirement needs cross-product data, relational/reporting queries, compliance workflows, support tooling, or integrations Roblox services cannot provide.
+- For backend/database work, load `observability-external-services.md` and define source of truth, idempotency, outage behavior, and data privacy before implementation.
+
+## Observability And Debuggability
+
+Use for errors, warnings, traces, analytics, dashboards, release monitoring, and debugging context.
+
+- Keep `warn()` and `error()` messages stable so Error Report groups them usefully.
+- Generate server-side trace IDs for consequential flows that cross remotes, persistence, purchases, teleport, MemoryStore, HttpService, or Open Cloud.
+- Use AnalyticsService for economy, funnel, and custom product events after successful operations.
+- Use Developer Console, Output, Script Profiler, MicroProfiler, DataStore observability, MemoryStore observability, and Error Report before adding custom telemetry.
+- Add external telemetry only when Roblox-native dashboards cannot answer the operational question.
 
 ## Analytics And Liveops
 
@@ -102,3 +115,4 @@ Use for funnels, retention, economy health, events, feature flags, A/B tests, op
 - Track onboarding completion and failure points.
 - Use config flags to disable risky systems quickly.
 - Plan rollback for data migrations, monetization changes, and live events.
+- Avoid high-cardinality event names; use stable names and limited custom fields.
