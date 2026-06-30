@@ -1,0 +1,104 @@
+# Subsystem Routes
+
+Use this reference after identifying the system being designed, changed, or reviewed. For exact APIs, fetch the relevant current docs from `current-docs.md`.
+
+## Persistence And Profiles
+
+Use for player data, settings, inventory, stats, progress, leaderboards, bans, and cross-server state.
+
+- Choose DataStore for durable data, OrderedDataStore for sorted leaderboards, MemoryStore for short-lived cross-server coordination, and Open Cloud for external management.
+- Prefer profile/session-lock patterns for player state.
+- Use `UpdateAsync` for concurrent mutation.
+- Keep transforms pure and non-yielding.
+- Add schema versioning, defaults, migration, and recovery.
+- Verify Studio API access and test on a non-production place before live data changes.
+
+## Networking And Multiplayer
+
+Use for RemoteEvents, RemoteFunctions, BindableEvents, replication, party systems, combat, trades, and state sync.
+
+- Server owns truth; client requests intent.
+- Validate payload type, ownership, cooldown, spatial plausibility, and state transition.
+- Prefer small, explicit remote contracts over generic "do action" remotes.
+- Use attributes, CollectionService tags, and replicated value objects only where they fit the data's replication model.
+- For high-frequency effects, replicate intent or seed data and let clients render locally.
+
+## UI, Input, And UX
+
+Use for HUDs, menus, onboarding, shop UI, inventory, mobile controls, controller support, accessibility, and UI animation.
+
+- Keep UI responsive across phone, tablet, desktop, and console.
+- Use scale-based layout and constraints instead of fixed pixels where possible.
+- Keep the client UI as display/input; server verifies all consequential actions.
+- Respect safe areas and input modality.
+- For ViewportFrame previews, verify actual supported visual features before relying on particles, beams, trails, or lighting assumptions.
+
+## Animation, VFX, And Audio
+
+Use for character animation, emotes, marker events, TweenService, particles, beams, trails, camera shake, sound, music, voice, and accessibility feedback.
+
+- Load and play animations through current Animator patterns.
+- Use animation markers to synchronize hitboxes, sounds, VFX, and gameplay windows.
+- Use TweenService for UI and property animation; avoid busy loops.
+- Pool expensive VFX where repeated bursts occur.
+- Preload critical animations, images, meshes, and audio.
+- Verify current audio APIs before choosing between newer graph-style audio and legacy Sound/SoundGroup patterns.
+
+## Physics, Vehicles, And World Interaction
+
+Use for constraints, movers, vehicles, platforms, doors, ragdolls, projectiles, collisions, and network ownership.
+
+- Prefer constraints and current mover APIs over deprecated BodyMover classes.
+- Understand assembly roots and anchoring before changing physics behavior.
+- Use collision groups or constraints for filtering; keep `CanCollide`, `CanTouch`, and `CanQuery` semantics separate.
+- Set or inspect network ownership for responsive but secure movement.
+- Profile physics-heavy features with Studio tools.
+
+## NPCs And AI
+
+Use for pathfinding, enemies, companions, pets, merchants, quest givers, crowds, and combat behavior.
+
+- Use PathfindingService with current agent parameters and blocked-path handling.
+- Keep AI state machines explicit and debuggable.
+- Avoid per-frame path recomputation for many NPCs.
+- Consider streaming: clients may not have all world geometry loaded.
+- Server owns gameplay-relevant NPC decisions; clients can render local flourishes.
+
+## Monetization And Purchases
+
+Use for game passes, developer products, subscriptions, premium benefits, ads, shop UI, boosts, bundles, and reward grants.
+
+- Prompt purchases on the client only after the player understands the value.
+- Grant on the server only through the current official callbacks and ownership/receipt checks.
+- Make product grants idempotent.
+- Persist durable benefits and verify on join.
+- Check current policy for paid random items, subscriptions, region/account restrictions, ads, and trade limits.
+
+## Teleport, Matchmaking, And Cross-server
+
+Use for lobbies, parties, reserved servers, ranked matchmaking, server browsers, private instances, and multi-place experiences.
+
+- Use current TeleportService patterns and fetch docs for exact options and limits.
+- Treat teleport data as client-visible/spoofable unless verified through server-side state.
+- Use MemoryStore for short-lived queues and server listings.
+- Use MessagingService for lightweight cross-server notifications, not durable state.
+- Preserve party and match state through server-verified handoff.
+
+## Open Cloud And External Services
+
+Use for CI/CD, asset upload, experience configuration, external moderation tools, dashboards, data recovery, group/user operations, and webhooks.
+
+- Open Cloud is external HTTP, not an in-experience service.
+- Keep API keys and OAuth secrets outside Roblox clients and source control.
+- Use least-privilege keys and rotate compromised credentials.
+- For in-experience calls to your own backend, use HttpService and server-only code.
+
+## Analytics And Liveops
+
+Use for funnels, retention, economy health, events, feature flags, A/B tests, operational dashboards, and rollback planning.
+
+- Define metrics before implementation.
+- Log economy sources/sinks and purchase outcomes server-side.
+- Track onboarding completion and failure points.
+- Use config flags to disable risky systems quickly.
+- Plan rollback for data migrations, monetization changes, and live events.

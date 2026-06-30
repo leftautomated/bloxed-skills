@@ -1,0 +1,68 @@
+---
+name: bloxed
+description: Roblox game development workflow hub for planning, building, debugging, reviewing, and shipping Roblox experiences. Use for Roblox Studio, Luau, Rojo/Aftman/Wally/Selene/StyLua projects, Script Sync or Studio MCP workflows, server-client architecture, DataStores, remotes, UI/HUD, animation, VFX, audio, physics, NPCs, monetization, Open Cloud, performance, security, testing, publishing, and live operations.
+---
+
+# Bloxed
+
+Bloxed is a Roblox game development command hub. It routes broad Roblox requests into a tight loop: inspect the project, verify current official API facts, load only the needed reference file, implement using the local toolchain, then validate in files and Studio when available.
+
+## Non-negotiables
+
+- Treat Roblox Creator Hub docs as the source of truth for APIs, limits, deprecations, and policy-sensitive behavior. Read [references/current-docs.md](references/current-docs.md) before making exact API claims or implementing unfamiliar Roblox services.
+- Do not embed stale API tables from memory. Fetch the specific Engine or Open Cloud page when class, enum, service, permission, quota, or endpoint details matter.
+- Use existing project conventions first. Before changing code in a Roblox repo, run `python3 <skill-dir>/scripts/bloxed_doctor.py <project-root>` unless the task is pure explanation.
+- Keep server authority as the default posture. Clients own input, camera, UI, and cosmetics; servers validate state, economy, persistence, rewards, combat, inventory, and purchases.
+- Prefer file-based workflows with Rojo/Script Sync when present. Use Studio MCP only when tools are available and the task benefits from live data model inspection, playtesting, console output, screenshots, or direct instance editing.
+
+## Command Router
+
+Treat these as invocation intents even when the user does not type them literally:
+
+| Intent | Load | Outcome |
+|---|---|---|
+| `bloxed:new-game` | `game-design.md`, `tooling-projects.md`, `architecture.md`, `validation-loops.md` | Concept, scope, project skeleton, first playable loop, verification plan |
+| `bloxed:feature` | `architecture.md`, `subsystems.md`, `validation-loops.md` | Implemented gameplay/system feature with server/client boundaries |
+| `bloxed:debug` | `studio-mcp.md`, `validation-loops.md`, topic file from `subsystems.md` | Repro, root cause, patch, regression check |
+| `bloxed:review` | `architecture.md`, `subsystems.md`, `validation-loops.md` | Findings first, with file/line evidence and concrete fixes |
+| `bloxed:security` | `architecture.md`, `subsystems.md`, `validation-loops.md` | Remote, economy, persistence, purchase, and exploit review |
+| `bloxed:performance` | `subsystems.md`, `studio-mcp.md`, `validation-loops.md` | Bottleneck hypothesis, profiler route, targeted optimization |
+| `bloxed:studio` | `studio-mcp.md`, `tooling-projects.md` | Studio/Script Sync/MCP setup, inspection, playtest, or data model change |
+| `bloxed:ship` | `game-design.md`, `subsystems.md`, `validation-loops.md` | Publishing, release, rollback, telemetry, and liveops checklist |
+| `bloxed:docs` | `current-docs.md` | Current-source API lookup with official links |
+
+If the user asks for an entire game, start with `bloxed:new-game`. If the user names a subsystem, skip broad design and load `subsystems.md` plus the current official docs for that service.
+
+## Work Loop
+
+1. Classify the task: new game, feature, bug, review, security, performance, Studio automation, docs lookup, or release.
+2. Inspect local context: run the doctor script, read `AGENTS.md`/project guidance, inspect Rojo/project manifests, and identify the active language/toolchain.
+3. Check current docs for volatile facts: APIs, deprecations, limits, policies, Open Cloud endpoints, purchase behavior, and Studio MCP setup.
+4. Load the minimum relevant reference file from this skill. Avoid loading all references by default.
+5. Implement in the repo using existing patterns. Keep code `--!strict` where the project supports it, use `game:GetService`, avoid deprecated APIs, and preserve user changes.
+6. Validate with the best available loop: static tools, package/build commands, tests, Studio MCP/playtest, console logs, profiler checks, and manual test steps.
+7. Report what changed, what was verified, and any Studio-only or account-only steps the user must perform.
+
+## Skill Evals
+
+After editing this skill, run `python3 <skill-dir>/scripts/eval_bloxed.py <skill-dir>`. The eval checks command routing coverage, reference link integrity, current-doc sourcing discipline, trigger coverage, and doctor-script behavior on a synthetic Rojo project.
+
+## Reference Map
+
+- [references/current-docs.md](references/current-docs.md): official Roblox, OpenAI, and Anthropic authoring/source discipline.
+- [references/tooling-projects.md](references/tooling-projects.md): Rojo, Script Sync, Aftman, Wally, Selene, StyLua, Roblox-TS, and project layout choices.
+- [references/game-design.md](references/game-design.md): concepts, core loops, genre templates, progression, retention, ethical monetization, and liveops.
+- [references/architecture.md](references/architecture.md): Roblox runtime boundaries, server authority, remotes, module structure, data ownership, cleanup, and resilience.
+- [references/subsystems.md](references/subsystems.md): DataStores, networking, UI, animation, VFX, audio, physics, NPCs, monetization, teleport, matchmaking, Open Cloud, analytics, and liveops.
+- [references/studio-mcp.md](references/studio-mcp.md): Studio MCP/Script Sync modes, safety boundaries, live inspection, playtesting, and troubleshooting.
+- [references/validation-loops.md](references/validation-loops.md): build, test, review, security, performance, and publish loops.
+
+## Response Shape
+
+For implementation tasks, answer with:
+
+- Changed files and behavior.
+- Verification commands or Studio checks actually run.
+- Remaining risks or account/Studio actions that cannot be performed from files.
+
+For review tasks, lead with findings ordered by severity and include file/line references. For docs-only tasks, include official links and distinguish confirmed facts from implementation judgment.
