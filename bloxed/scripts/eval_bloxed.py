@@ -85,6 +85,8 @@ REQUIRED_README_SNIPPETS = [
     "npx skills add leftautomated/bloxed-skills --skill bloxed -g -a codex -y",
     "npx skills add https://github.com/leftautomated/bloxed-skills --skill bloxed",
     "npx skills add . --list",
+    "npx skills update bloxed -y",
+    "npx skills update bloxed -g -y",
     "python3 bloxed/scripts/eval_bloxed.py bloxed",
 ]
 

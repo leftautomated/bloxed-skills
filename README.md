@@ -28,6 +28,28 @@ List the available skills without installing:
 npx skills add leftautomated/bloxed-skills --list
 ```
 
+## Update
+
+Installed skills are copied into the target agent/project, so they do not update automatically when this repository changes.
+
+Update a project install:
+
+```sh
+npx skills update bloxed -y
+```
+
+Update a global install:
+
+```sh
+npx skills update bloxed -g -y
+```
+
+Or reinstall explicitly:
+
+```sh
+npx skills add leftautomated/bloxed-skills --skill bloxed -g -a codex -y
+```
+
 ## What It Covers
 
 - Roblox Studio, Luau, Rojo, Script Sync, and Studio MCP workflows
