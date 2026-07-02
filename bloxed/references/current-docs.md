@@ -50,7 +50,11 @@ Verify these against current docs before using or replacing them:
 
 Use project-local manifests first, then official upstream docs:
 
-- Rojo: `default.project.json`, `*.project.json`, https://rojo.space/docs
+- Rojo: `default.project.json`, `*.project.json`, https://rojo.space/docs/v7/
+- Rojo installation/plugin: https://rojo.space/docs/v7/getting-started/installation/
+- Rojo project format: https://rojo.space/docs/v7/project-format/
+- Rojo sync details: https://rojo.space/docs/v7/sync-details/
+- Rojo recommended workflows: https://rojo.space/docs/v7/workflows/
 - Aftman: `aftman.toml`, https://github.com/LPGhatguy/aftman
 - Wally: `wally.toml`, https://wally.run
 - Selene: `selene.toml`, https://kampfkarren.github.io/selene

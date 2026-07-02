@@ -72,6 +72,7 @@ npx skills add leftautomated/bloxed-skills --skill bloxed -g -a codex -y
 ## What It Covers
 
 - Roblox Studio, Luau, Rojo, Script Sync, and Studio MCP workflows
+- Rojo project JSON, plugin sync, serve/build/sourcemap, multi-place, and pinned toolchain workflows
 - Server-client architecture, remotes, DataStores, and Open Cloud
 - Observability, traceable debugging, AnalyticsService, Error Report, and Creator Hub monitoring
 - Native-first external service decisions with HttpService, Secrets Store, Open Cloud, and backend/database boundaries
@@ -89,6 +90,7 @@ bloxed/
 │   ├── current-docs.md
 │   ├── game-design.md
 │   ├── observability-external-services.md
+│   ├── rojo-workflows.md
 │   ├── studio-mcp.md
 │   ├── subsystems.md
 │   ├── tooling-projects.md

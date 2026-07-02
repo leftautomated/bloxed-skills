@@ -23,6 +23,8 @@ Then inspect the files it points to. Prefer the project's current stack over int
 - `package.json` plus `roblox-ts`: Roblox-TS workflow.
 - `*.rbxl` or `*.rbxlx`: Studio place file workflow.
 
+For Rojo-specific setup, sync, project JSON, sourcemap, and multi-place work, load `rojo-workflows.md`.
+
 ## Default File Layout
 
 Only propose this when the repo has no stronger convention:

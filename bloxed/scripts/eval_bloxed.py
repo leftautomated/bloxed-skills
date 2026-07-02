@@ -45,6 +45,12 @@ CASES = [
         "refs": ["subsystems.md", "studio-mcp.md", "validation-loops.md"],
     },
     {
+        "id": "rojo_sync_setup",
+        "prompt": "Set up Rojo serve, plugin sync, sourcemaps, and a multi-place project file layout.",
+        "intent": "bloxed:rojo",
+        "refs": ["rojo-workflows.md", "tooling-projects.md", "validation-loops.md"],
+    },
+    {
         "id": "observability_traceability",
         "prompt": "Make inventory save failures traceable across RemoteEvents, DataStores, Error Report, and live dashboards.",
         "intent": "bloxed:observability",
@@ -75,6 +81,7 @@ REQUIRED_DESCRIPTION_TERMS = [
     "Roblox Studio",
     "Luau",
     "Rojo",
+    "Rojo serve/build/sourcemaps",
     "DataStores",
     "remotes",
     "monetization",
@@ -99,6 +106,11 @@ REQUIRED_DOC_URLS = [
     "https://create.roblox.com/docs/en-us/production/analytics",
     "https://create.roblox.com/docs/en-us/production/analytics/event-types",
     "https://create.roblox.com/docs/en-us/production/analytics/error-report",
+    "https://rojo.space/docs/v7/",
+    "https://rojo.space/docs/v7/getting-started/installation/",
+    "https://rojo.space/docs/v7/project-format/",
+    "https://rojo.space/docs/v7/sync-details/",
+    "https://rojo.space/docs/v7/workflows/",
     "https://developers.openai.com/codex/skills",
     "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
 ]
@@ -266,6 +278,44 @@ def check_observability_guidance(skill_dir: Path) -> list[Result]:
     return checks
 
 
+def check_rojo_guidance(skill_dir: Path) -> list[Result]:
+    path = skill_dir / "references" / "rojo-workflows.md"
+    if not path.exists():
+        return [result("rojo.reference.exists", False, "Rojo reference exists")]
+
+    text = read(path)
+    phrases = [
+        ("current_sources", "https://rojo.space/docs/v7/project-format/"),
+        ("serve", "rojo serve"),
+        ("build", "rojo build"),
+        ("sourcemap", "rojo sourcemap"),
+        ("plugin", "rojo plugin install"),
+        ("fmt_project", "rojo fmt-project"),
+        ("upload_guard", "Do not run `rojo upload`"),
+        ("project_json", ".project.json"),
+        ("path", "$path"),
+        ("class_name", "$className"),
+        ("serve_port", "servePort"),
+        ("serve_place_ids", "servePlaceIds"),
+        ("glob_ignore", "globIgnorePaths"),
+        ("emit_legacy", "emitLegacyScripts"),
+        ("ignore_unknown", "$ignoreUnknownInstances"),
+        ("init_scripts", "init.server.lua"),
+        ("meta_json", ".meta.json"),
+        ("aftman", "Aftman"),
+        ("rokit", "Rokit"),
+        ("partial", "Partially managed Rojo"),
+        ("full", "Fully managed Rojo"),
+        ("multi_place", "multi-place"),
+        ("plugin_version", "plugin major version"),
+    ]
+
+    checks = [result("rojo.reference.exists", True, "Rojo reference exists")]
+    for name, phrase in phrases:
+        checks.append(result(f"rojo.{name}", phrase in text, f"contains `{phrase}`"))
+    return checks
+
+
 def check_doctor(skill_dir: Path) -> list[Result]:
     with tempfile.TemporaryDirectory(prefix="bloxed-eval-") as tmp:
         root = Path(tmp)
@@ -273,9 +323,15 @@ def check_doctor(skill_dir: Path) -> list[Result]:
             json.dumps(
                 {
                     "name": "eval-place",
+                    "servePort": 34872,
+                    "servePlaceIds": [123456],
+                    "globIgnorePaths": ["**/*.spec.lua"],
                     "tree": {
                         "$className": "DataModel",
-                        "ServerScriptService": {"$path": "src/server"},
+                        "ServerScriptService": {
+                            "$path": "src/server",
+                            "$ignoreUnknownInstances": True,
+                        },
                         "ReplicatedStorage": {"$path": "src/shared"},
                         "StarterPlayer": {
                             "StarterPlayerScripts": {"$path": "src/client"},
@@ -287,6 +343,10 @@ def check_doctor(skill_dir: Path) -> list[Result]:
             encoding="utf-8",
         )
         (root / "aftman.toml").write_text("[tools]\nrojo = \"rojo-rbx/rojo@7.4.4\"\n", encoding="utf-8")
+        (root / "rokit.toml").write_text(
+            '[tools]\nrojo = "rojo-rbx/rojo@7.4.4"\n',
+            encoding="utf-8",
+        )
         (root / "package.json").write_text(
             json.dumps({"scripts": {"build": "rojo build default.project.json -o game.rbxlx"}}),
             encoding="utf-8",
@@ -313,7 +373,11 @@ def check_doctor(skill_dir: Path) -> list[Result]:
             [
                 result("doctor.rojo.detected", data["files"]["rojo_projects"] == ["default.project.json"], "detects Rojo project"),
                 result("doctor.aftman.detected", data["files"]["aftman"] == ["aftman.toml"], "detects Aftman"),
+                result("doctor.rokit.detected", data["files"]["rokit"] == ["rokit.toml"], "detects Rokit"),
                 result("doctor.services", "ServerScriptService" in data["rojo"][0]["services"], "summarizes Rojo services"),
+                result("doctor.rojo.settings", data["rojo"][0]["settings"].get("servePort") == 34872, "summarizes Rojo settings"),
+                result("doctor.rojo.paths", any("src/server" in item for item in data["rojo"][0]["paths"]), "summarizes Rojo paths"),
+                result("doctor.rojo.ignore_boundaries", "ServerScriptService" in data["rojo"][0]["ignore_boundaries"], "summarizes Rojo ignore boundaries"),
                 result("doctor.scripts", data["package_scripts"].get("build", "").startswith("rojo build"), "summarizes package scripts"),
             ]
         )
@@ -415,6 +479,7 @@ def main() -> int:
     checks.extend(check_router_and_refs(skill_dir, skill_md))
     checks.extend(check_current_docs(skill_dir))
     checks.extend(check_observability_guidance(skill_dir))
+    checks.extend(check_rojo_guidance(skill_dir))
     checks.extend(check_doctor(skill_dir))
     checks.extend(check_repo_shareability(skill_dir))
 

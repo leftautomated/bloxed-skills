@@ -15,6 +15,17 @@ Run what exists in the project before adding new commands:
 
 If a tool is missing, report that and continue with available checks.
 
+## Rojo Loop
+
+1. Run the doctor script and inspect every `default.project.json` or `*.project.json` involved.
+2. Validate JSON shape, `$path` existence, service mappings, `servePort`, `servePlaceIds`, and `$ignoreUnknownInstances` boundaries.
+3. Use the pinned toolchain or existing package script for Rojo commands.
+4. Run `rojo fmt-project <project>` after editing project JSON if the command is available.
+5. Run `rojo sourcemap <project> -o sourcemap.json` when tooling or stack traces depend on mappings.
+6. Run `rojo build <project> -o <place-or-model>` when file output is expected.
+7. For live sync, start `rojo serve <project>` and connect with the matching Studio plugin, then watch both Studio Output and server logs.
+8. Do not run `rojo upload` or publish-like commands without explicit user approval.
+
 ## Feature Loop
 
 1. State expected behavior and authority boundaries.

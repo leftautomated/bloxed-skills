@@ -14,6 +14,7 @@ from typing import Any
 TOOL_FILES = {
     "rojo_projects": ["*.project.json", "default.project.json"],
     "aftman": ["aftman.toml"],
+    "rokit": ["rokit.toml"],
     "foreman": ["foreman.toml"],
     "wally": ["wally.toml", "wally.lock"],
     "selene": ["selene.toml"],
@@ -27,6 +28,7 @@ TOOL_FILES = {
 EXECUTABLES = [
     "rojo",
     "aftman",
+    "rokit",
     "wally",
     "selene",
     "stylua",
@@ -46,6 +48,16 @@ SERVICE_HINTS = [
     "ServerStorage",
     "ReplicatedFirst",
     "Workspace",
+]
+
+ROJO_TOP_LEVEL_FIELDS = [
+    "servePort",
+    "serveAddress",
+    "servePlaceIds",
+    "placeId",
+    "gameId",
+    "globIgnorePaths",
+    "emitLegacyScripts",
 ]
 
 
@@ -87,19 +99,42 @@ def summarize_rojo(root: Path, files: list[str]) -> list[dict[str, Any]]:
             continue
         tree = data.get("tree")
         services: list[str] = []
+        paths: list[str] = []
+        ignore_boundaries: list[str] = []
+
+        def visit_instance(node: Any, instance_path: str) -> None:
+            if not isinstance(node, dict):
+                return
+            path_value = node.get("$path")
+            if isinstance(path_value, str):
+                paths.append(f"{instance_path}:{path_value}")
+            if node.get("$ignoreUnknownInstances") is not None:
+                ignore_boundaries.append(instance_path)
+            for key, value in node.items():
+                if key.startswith("$"):
+                    continue
+                child_path = f"{instance_path}/{key}" if instance_path else str(key)
+                visit_instance(value, child_path)
+
         if isinstance(tree, dict):
             for key, value in tree.items():
                 if key in SERVICE_HINTS:
                     services.append(key)
                 elif isinstance(value, dict) and value.get("$className") in SERVICE_HINTS:
                     services.append(str(value.get("$className")))
+            visit_instance(tree, "")
+        settings = {field: data.get(field) for field in ROJO_TOP_LEVEL_FIELDS if field in data}
         summaries.append(
             {
                 "file": file_name,
                 "valid_json": True,
                 "name": data.get("name"),
                 "servePlaceIds": data.get("servePlaceIds"),
+                "settings": settings,
                 "services": sorted(set(services)),
+                "paths": sorted(paths)[:20],
+                "path_count": len(paths),
+                "ignore_boundaries": sorted(ignore_boundaries)[:20],
             }
         )
     return summaries
@@ -175,6 +210,16 @@ def print_markdown(report: dict[str, Any]) -> None:
                 continue
             services = ", ".join(item.get("services") or []) or "no service hints found"
             print(f"- `{item['file']}`: name={item.get('name')!r}, services={services}")
+            if item.get("settings"):
+                settings = ", ".join(f"{key}={value!r}" for key, value in sorted(item["settings"].items()))
+                print(f"  - settings: {settings}")
+            if item.get("paths"):
+                shown = ", ".join(f"`{value}`" for value in item["paths"][:5])
+                suffix = "" if item.get("path_count", 0) <= 5 else f" (+{item['path_count'] - 5} more)"
+                print(f"  - paths: {shown}{suffix}")
+            if item.get("ignore_boundaries"):
+                joined = ", ".join(f"`{value or '$root'}`" for value in item["ignore_boundaries"][:5])
+                print(f"  - ignoreUnknownInstances: {joined}")
         print()
 
     if report["package_scripts"]:
@@ -201,6 +246,8 @@ def print_markdown(report: dict[str, Any]) -> None:
         print("- Decide whether this should be a Studio-first or Rojo/file-based project.")
     if report["files"]["aftman"]:
         print("- Use the pinned Aftman toolchain where possible.")
+    if report["files"]["rokit"]:
+        print("- Use the pinned Rokit toolchain where possible.")
     if report["files"]["selene"] or report["files"]["stylua"]:
         print("- Run the configured Luau lint/format checks before finalizing.")
     if report["package_scripts"]:
