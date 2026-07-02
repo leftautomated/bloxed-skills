@@ -285,34 +285,40 @@ def check_rojo_guidance(skill_dir: Path) -> list[Result]:
 
     text = read(path)
     phrases = [
-        ("current_sources", "https://rojo.space/docs/v7/project-format/"),
-        ("serve", "rojo serve"),
-        ("build", "rojo build"),
-        ("sourcemap", "rojo sourcemap"),
-        ("plugin", "rojo plugin install"),
-        ("fmt_project", "rojo fmt-project"),
+        ("not_manual", "This file is not a Rojo manual"),
+        ("fetch_docs", "Fetch current Rojo docs"),
+        ("local_cli_version", "rojo --version"),
+        ("local_cli_help", "rojo <subcommand> --help"),
+        ("project_local_truth", "Prefer project-local truth"),
+        ("project_format_source", "https://rojo.space/docs/v7/project-format/"),
+        ("sync_details_source", "https://rojo.space/docs/v7/sync-details/"),
+        ("installation_source", "https://rojo.space/docs/v7/getting-started/installation/"),
+        ("workflow_source", "https://rojo.space/docs/v7/workflows/"),
         ("upload_guard", "Do not run `rojo upload`"),
-        ("project_json", ".project.json"),
-        ("path", "$path"),
-        ("class_name", "$className"),
-        ("serve_port", "servePort"),
-        ("serve_place_ids", "servePlaceIds"),
-        ("glob_ignore", "globIgnorePaths"),
-        ("emit_legacy", "emitLegacyScripts"),
-        ("ignore_unknown", "$ignoreUnknownInstances"),
-        ("init_scripts", "init.server.lua"),
-        ("meta_json", ".meta.json"),
-        ("aftman", "Aftman"),
-        ("rokit", "Rokit"),
-        ("partial", "Partially managed Rojo"),
-        ("full", "Fully managed Rojo"),
-        ("multi_place", "multi-place"),
-        ("plugin_version", "plugin major version"),
+        ("deletion_boundary", "data-loss boundary"),
+        ("output_docs_checked", "Current docs or CLI help checked"),
     ]
 
     checks = [result("rojo.reference.exists", True, "Rojo reference exists")]
     for name, phrase in phrases:
         checks.append(result(f"rojo.{name}", phrase in text, f"contains `{phrase}`"))
+
+    brittle_manual_phrases = [
+        "Key fields to notice",
+        "Common rules:",
+        "emitLegacyScripts",
+        "init.server.lua",
+        "$className",
+        "$properties",
+    ]
+    for phrase in brittle_manual_phrases:
+        checks.append(
+            result(
+                f"rojo.not_hardcoded.{phrase}",
+                phrase not in text,
+                f"does not hard-code `{phrase}` in Rojo workflow reference",
+            )
+        )
     return checks
 
 

@@ -18,13 +18,12 @@ If a tool is missing, report that and continue with available checks.
 ## Rojo Loop
 
 1. Run the doctor script and inspect every `default.project.json` or `*.project.json` involved.
-2. Validate JSON shape, `$path` existence, service mappings, `servePort`, `servePlaceIds`, and `$ignoreUnknownInstances` boundaries.
-3. Use the pinned toolchain or existing package script for Rojo commands.
-4. Run `rojo fmt-project <project>` after editing project JSON if the command is available.
-5. Run `rojo sourcemap <project> -o sourcemap.json` when tooling or stack traces depend on mappings.
-6. Run `rojo build <project> -o <place-or-model>` when file output is expected.
-7. For live sync, start `rojo serve <project>` and connect with the matching Studio plugin, then watch both Studio Output and server logs.
-8. Do not run `rojo upload` or publish-like commands without explicit user approval.
+2. Fetch the current Rojo docs page for exact project-format, sync, plugin, or workflow behavior before relying on it.
+3. Run `rojo --version` and `rojo <subcommand> --help`, or use the repo's pinned toolchain/package script, before choosing exact flags.
+4. Validate JSON shape, mapped paths, service mappings, and ownership/deletion boundaries against the current docs and local project intent.
+5. Run sourcemap, build, format, or serve commands only after confirming the relevant local CLI help or existing script.
+6. For live sync, connect with the matching Studio plugin and watch both Studio Output and server logs.
+7. Do not run `rojo upload` or publish-like commands without explicit user approval.
 
 ## Feature Loop
 
