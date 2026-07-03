@@ -3,3 +3,5 @@
 skills-lock.json
 __pycache__/
 *.pyc
+/assets/
+/output/
