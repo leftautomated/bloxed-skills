@@ -15,6 +15,7 @@ Bloxed is a Roblox game development command hub. It routes broad Roblox requests
 - Keep server authority as the default posture. Clients own input, camera, UI, and cosmetics; servers validate state, economy, persistence, rewards, combat, inventory, and purchases.
 - Prefer Roblox-native services first: DataStore, OrderedDataStore, MemoryStore, MessagingService, TeleportService, Configs, Secrets Store, AnalyticsService, Error Report, and Creator Hub observability. Use external databases or services only behind an explicit server-side integration boundary.
 - Prefer file-based workflows with Rojo/Script Sync when present. Use Studio MCP only when tools are available and the task benefits from live data model inspection, playtesting, console output, screenshots, or direct instance editing.
+- For UI changes, prefer editing existing GUI instances, Rojo-mapped UI assets, or Studio data-model GUI objects over adding runtime script overrides. Use client scripts for behavior, state binding, animation, and genuinely dynamic UI generation.
 - For icon or image asset creation from references, preserve the referenced art style, use a transparent background by default, and match the reference asset's exact pixel dimensions unless the user specifies otherwise. Inspect dimensions and alpha when possible, then verify the generated output before delivery.
 
 ## Command Router

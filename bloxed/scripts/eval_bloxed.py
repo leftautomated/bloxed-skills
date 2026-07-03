@@ -357,6 +357,30 @@ def check_icon_asset_guidance(skill_dir: Path, skill_md: str) -> list[Result]:
     return checks
 
 
+def check_ui_guidance(skill_dir: Path, skill_md: str) -> list[Result]:
+    subsystems = read(skill_dir / "references" / "subsystems.md")
+    skill_phrases = [
+        ("existing_gui_instances", "prefer editing existing GUI instances"),
+        ("rojo_mapped_assets", "Rojo-mapped UI assets"),
+        ("runtime_script_overrides", "runtime script overrides"),
+        ("dynamic_generation", "genuinely dynamic UI generation"),
+    ]
+    subsystem_phrases = [
+        ("section", "## UI, Input, And UX"),
+        ("gui_source_of_truth", "GUI tree as the visual source of truth"),
+        ("startergui", "`StarterGui`"),
+        ("local_script_overrides", "LocalScripts that override layout, colors, labels, or visibility"),
+        ("persistent_gui_edits", "not as a substitute for persistent GUI edits"),
+    ]
+
+    checks: list[Result] = []
+    for name, phrase in skill_phrases:
+        checks.append(result(f"ui_guidance.skill.{name}", phrase in skill_md, f"SKILL.md contains `{phrase}`"))
+    for name, phrase in subsystem_phrases:
+        checks.append(result(f"ui_guidance.subsystems.{name}", phrase in subsystems, f"subsystems contains `{phrase}`"))
+    return checks
+
+
 def check_doctor(skill_dir: Path) -> list[Result]:
     with tempfile.TemporaryDirectory(prefix="bloxed-eval-") as tmp:
         root = Path(tmp)
@@ -522,6 +546,7 @@ def main() -> int:
     checks.extend(check_observability_guidance(skill_dir))
     checks.extend(check_rojo_guidance(skill_dir))
     checks.extend(check_icon_asset_guidance(skill_dir, skill_md))
+    checks.extend(check_ui_guidance(skill_dir, skill_md))
     checks.extend(check_doctor(skill_dir))
     checks.extend(check_repo_shareability(skill_dir))
 

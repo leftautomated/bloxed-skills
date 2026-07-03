@@ -31,6 +31,8 @@ Use for HUDs, menus, onboarding, shop UI, inventory, mobile controls, controller
 - Keep UI responsive across phone, tablet, desktop, and console.
 - Use scale-based layout and constraints instead of fixed pixels where possible.
 - Keep the client UI as display/input; server verifies all consequential actions.
+- Treat the GUI tree as the visual source of truth. Update `StarterGui`, Rojo-mapped `.rbxmx`/model assets, or existing UI components before adding LocalScripts that override layout, colors, labels, or visibility at runtime.
+- Use scripts for interaction logic, data binding, animations, responsive behavior, and dynamic repeated content, not as a substitute for persistent GUI edits.
 - Respect safe areas and input modality.
 - For ViewportFrame previews, verify actual supported visual features before relying on particles, beams, trails, or lighting assumptions.
 
