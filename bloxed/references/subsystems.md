@@ -34,6 +34,15 @@ Use for HUDs, menus, onboarding, shop UI, inventory, mobile controls, controller
 - Respect safe areas and input modality.
 - For ViewportFrame previews, verify actual supported visual features before relying on particles, beams, trails, or lighting assumptions.
 
+## Icon And Image Assets
+
+Use for icons, thumbnails, badges, UI sprites, generated game imagery, and imported image assets.
+
+- Match any referenced image or icon art style before changing rendering detail, palette, outline weight, lighting, or perspective.
+- Use transparent backgrounds by default for icons and UI sprites.
+- Preserve the referenced asset's exact pixel dimensions when a reference is provided, unless the user names a different target size.
+- Verify output dimensions and alpha transparency with local image tools when possible before handing off assets.
+
 ## Animation, VFX, And Audio
 
 Use for character animation, emotes, marker events, TweenService, particles, beams, trails, camera shake, sound, music, voice, and accessibility feedback.

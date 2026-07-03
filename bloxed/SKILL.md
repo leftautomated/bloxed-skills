@@ -1,6 +1,6 @@
 ---
 name: bloxed
-description: Roblox game development workflow hub for planning, building, debugging, reviewing, and shipping Roblox experiences. Use for Roblox Studio, Luau, Rojo/Aftman/Wally/Selene/StyLua projects, Rojo serve/build/sourcemaps, Script Sync or Studio MCP workflows, server-client architecture, DataStores, remotes, UI/HUD, animation, VFX, audio, physics, NPCs, monetization, Open Cloud, HttpService, observability, external services, performance, security, testing, publishing, and live operations.
+description: Roblox game development workflow hub for planning, building, debugging, reviewing, and shipping Roblox experiences. Use for Roblox Studio, Luau, Rojo/Aftman/Wally/Selene/StyLua projects, Rojo serve/build/sourcemaps, Script Sync or Studio MCP workflows, server-client architecture, DataStores, remotes, UI/HUD, icons, image assets, animation, VFX, audio, physics, NPCs, monetization, Open Cloud, HttpService, observability, external services, performance, security, testing, publishing, and live operations.
 ---
 
 # Bloxed
@@ -15,6 +15,7 @@ Bloxed is a Roblox game development command hub. It routes broad Roblox requests
 - Keep server authority as the default posture. Clients own input, camera, UI, and cosmetics; servers validate state, economy, persistence, rewards, combat, inventory, and purchases.
 - Prefer Roblox-native services first: DataStore, OrderedDataStore, MemoryStore, MessagingService, TeleportService, Configs, Secrets Store, AnalyticsService, Error Report, and Creator Hub observability. Use external databases or services only behind an explicit server-side integration boundary.
 - Prefer file-based workflows with Rojo/Script Sync when present. Use Studio MCP only when tools are available and the task benefits from live data model inspection, playtesting, console output, screenshots, or direct instance editing.
+- For icon or image asset creation from references, preserve the referenced art style, use a transparent background by default, and match the reference asset's exact pixel dimensions unless the user specifies otherwise. Inspect dimensions and alpha when possible, then verify the generated output before delivery.
 
 ## Command Router
 
@@ -28,6 +29,7 @@ Treat these as invocation intents even when the user does not type them literall
 | `bloxed:review` | `architecture.md`, `subsystems.md`, `validation-loops.md` | Findings first, with file/line evidence and concrete fixes |
 | `bloxed:security` | `architecture.md`, `subsystems.md`, `validation-loops.md` | Remote, economy, persistence, purchase, and exploit review |
 | `bloxed:performance` | `subsystems.md`, `studio-mcp.md`, `validation-loops.md` | Bottleneck hypothesis, profiler route, targeted optimization |
+| `bloxed:asset` | `subsystems.md`, `validation-loops.md` | Icons and image assets matched to references, transparent backgrounds, target dimensions, and import-ready outputs |
 | `bloxed:rojo` | `rojo-workflows.md`, `tooling-projects.md`, `validation-loops.md` | Rojo docs-first setup, sync, plugin, serve/build/sourcemap, multi-place, and toolchain guidance |
 | `bloxed:observability` | `observability-external-services.md`, `architecture.md`, `validation-loops.md` | Traceable debugging, analytics, error reports, dashboards, and operational context |
 | `bloxed:external` | `observability-external-services.md`, `current-docs.md`, `architecture.md` | Native-first decision, HttpService/backend boundary, secrets, data ownership, and failure plan |
@@ -39,7 +41,7 @@ If the user asks for an entire game, start with `bloxed:new-game`. If the user n
 
 ## Work Loop
 
-1. Classify the task: new game, feature, bug, review, security, performance, observability, external integration, Studio automation, docs lookup, or release.
+1. Classify the task: new game, feature, bug, review, security, performance, icon/image asset, observability, external integration, Studio automation, docs lookup, or release.
 2. Inspect local context: run the doctor script, read `AGENTS.md`/project guidance, inspect Rojo/project manifests, and identify the active language/toolchain.
 3. Check current docs for volatile facts: APIs, deprecations, limits, policies, Open Cloud endpoints, HttpService, analytics events, observability dashboards, purchase behavior, and Studio MCP setup.
 4. Load the minimum relevant reference file from this skill. Avoid loading all references by default.

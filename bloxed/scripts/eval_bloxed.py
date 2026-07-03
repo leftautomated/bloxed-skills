@@ -45,6 +45,12 @@ CASES = [
         "refs": ["subsystems.md", "studio-mcp.md", "validation-loops.md"],
     },
     {
+        "id": "icon_asset_generation",
+        "prompt": "Create matching transparent Roblox UI icons from these reference images and keep the same dimensions.",
+        "intent": "bloxed:asset",
+        "refs": ["subsystems.md", "validation-loops.md"],
+    },
+    {
         "id": "rojo_sync_setup",
         "prompt": "Set up Rojo serve, plugin sync, sourcemaps, and a multi-place project file layout.",
         "intent": "bloxed:rojo",
@@ -84,6 +90,8 @@ REQUIRED_DESCRIPTION_TERMS = [
     "Rojo serve/build/sourcemaps",
     "DataStores",
     "remotes",
+    "icons",
+    "image assets",
     "monetization",
     "Open Cloud",
     "HttpService",
@@ -322,6 +330,33 @@ def check_rojo_guidance(skill_dir: Path) -> list[Result]:
     return checks
 
 
+def check_icon_asset_guidance(skill_dir: Path, skill_md: str) -> list[Result]:
+    subsystems = read(skill_dir / "references" / "subsystems.md")
+    checks = [
+        result("icon_assets.router", "bloxed:asset" in skill_md, "router includes bloxed:asset"),
+    ]
+
+    skill_phrases = [
+        ("referenced_art_style", "preserve the referenced art style"),
+        ("transparent_background", "transparent background by default"),
+        ("exact_dimensions", "exact pixel dimensions"),
+        ("verify_generated_output", "verify the generated output"),
+    ]
+    for name, phrase in skill_phrases:
+        checks.append(result(f"icon_assets.skill.{name}", phrase in skill_md, f"SKILL.md contains `{phrase}`"))
+
+    subsystem_phrases = [
+        ("section", "## Icon And Image Assets"),
+        ("match_style", "Match any referenced image or icon art style"),
+        ("transparent", "Use transparent backgrounds by default"),
+        ("dimensions", "Preserve the referenced asset's exact pixel dimensions"),
+        ("verify_alpha", "Verify output dimensions and alpha transparency"),
+    ]
+    for name, phrase in subsystem_phrases:
+        checks.append(result(f"icon_assets.subsystems.{name}", phrase in subsystems, f"subsystems contains `{phrase}`"))
+    return checks
+
+
 def check_doctor(skill_dir: Path) -> list[Result]:
     with tempfile.TemporaryDirectory(prefix="bloxed-eval-") as tmp:
         root = Path(tmp)
@@ -486,6 +521,7 @@ def main() -> int:
     checks.extend(check_current_docs(skill_dir))
     checks.extend(check_observability_guidance(skill_dir))
     checks.extend(check_rojo_guidance(skill_dir))
+    checks.extend(check_icon_asset_guidance(skill_dir, skill_md))
     checks.extend(check_doctor(skill_dir))
     checks.extend(check_repo_shareability(skill_dir))
 

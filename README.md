@@ -1,6 +1,6 @@
 # Bloxed
 
-Bloxed is a Roblox game development skill for AI coding agents. It helps agents plan, build, debug, review, secure, optimize, and ship Roblox experiences using current Roblox Creator Hub docs instead of stale API memory.
+Bloxed is a Roblox game development skill for AI coding agents. It helps agents plan, build, debug, review, secure, optimize, create game assets, and ship Roblox experiences using current Roblox Creator Hub docs instead of stale API memory.
 
 ## Coding Agent Prompt
 
@@ -76,7 +76,7 @@ npx skills add leftautomated/bloxed-skills --skill bloxed -g -a codex -y
 - Server-client architecture, remotes, DataStores, and Open Cloud
 - Observability, traceable debugging, AnalyticsService, Error Report, and Creator Hub monitoring
 - Native-first external service decisions with HttpService, Secrets Store, Open Cloud, and backend/database boundaries
-- UI/HUD, animation, VFX, audio, physics, NPCs, teleport, and matchmaking
+- UI/HUD, icons, image assets, animation, VFX, audio, physics, NPCs, teleport, and matchmaking
 - Monetization, security, performance, publishing, liveops, and validation loops
 
 ## Structure
