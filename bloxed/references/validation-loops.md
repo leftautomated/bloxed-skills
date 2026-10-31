@@ -35,6 +35,16 @@ If a tool is missing, report that and continue with available checks.
 6. Run static/build checks.
 7. Verify in Studio or provide exact manual playtest steps.
 
+## First-session And Device QA
+
+For a full game or a change spanning multiple systems, exercise the first player journey: spawn, onboarding, first action/reward, upgrade or next goal, and a zone/round transition where relevant. For smaller tasks, test the affected journey.
+
+- Check consequential state on the server and presentation/input on the client. A standalone Luau probe does not replace exercising the game's real bootstrap and interaction path.
+- Check relevant interruptions: death/reset, insufficient currency, repeated input, disconnect/rejoin, and leaving during an action. Verify recovery without duplicate grants or lost progress.
+- Use current device/controller simulation for the target platforms; check safe areas, text fit, control access, and input focus. Use network simulation for latency-sensitive actions and streaming when available.
+- Capture server/client errors and warnings caused by the change. Separate observed passes, failures, and untested cases, with the test mode and evidence.
+- Remove only scratch instances, test hooks, and debug UI created for this task. Preserve project tooling and durable audit records.
+
 ## Bug Loop
 
 1. Reproduce or infer the failure from logs and code.
@@ -56,6 +66,7 @@ Review:
 - External HTTP/Open Cloud secrets.
 - Secrets Store usage and domain restrictions.
 - Rate limits and spam resistance.
+- Third-party model scripts and dependencies, using `asset-pipeline.md` when imports are involved.
 
 Findings should include exploit path, impact, fix, and verification.
 
@@ -90,7 +101,15 @@ Test:
 - Schema migration.
 - Duplicate server/session lock protection.
 
-Use a test place and non-production keys.
+Before persistent or purchase-related tests, verify isolation:
+
+- Places in the same experience share DataStores. A different place ID alone is not isolation; prefer a separate test experience with API access enabled only there.
+- Use injected storage/purchase adapters for local logic tests. Confirm the running code receives them before executing; a mock in a separate probe may not affect game modules.
+- For integration tests, verify the experience ID, store name/scope/key namespace, and test identities before any writes. Do not enable Studio API access to production stores for convenience.
+- Record IDs and namespaces created by the test. Clean up only disposable records known to belong to that isolated test; preserve real player data, receipt deduplication, and audit history.
+- Verify purchases through current official test procedures and the actual server grant/persistence path. Record duplicate receipt, retry/failure, and rejoin results when relevant; do not claim live billing was tested from a local mock.
+
+See [DataStores](https://create.roblox.com/docs/cloud-services/data-stores) for Studio access behavior and [Studio testing modes](https://create.roblox.com/docs/studio/testing-modes) for current runtime contexts.
 
 ## External Service Loop
 
@@ -111,8 +130,10 @@ Before shipping:
 
 - Static/build checks pass.
 - Studio playtest covers solo and multiplayer where relevant.
-- DataStore/API behavior tested on a safe place.
+- DataStore/API behavior tested with the isolation checks above.
 - Purchases tested with current Roblox test procedures.
+- Required assets checked for moderation/permissions and actual load in the target experience; see `asset-pipeline.md`.
+- New-player journey, supported devices, and relevant traversal/streaming checks completed or explicitly pending.
 - Rollback path exists.
 - Feature flags or kill switches exist for risky live systems.
 - Error Report, Analytics, DataStore observability, and MemoryStore observability checks are assigned for post-release monitoring.

@@ -22,6 +22,11 @@ Start from the live agent index:
 - Analytics event types: https://create.roblox.com/docs/en-us/production/analytics/event-types
 - Error Report: https://create.roblox.com/docs/en-us/production/analytics/error-report
 - Experience configs: https://create.roblox.com/docs/en-us/production/configs
+- Asset privacy and permissions: https://create.roblox.com/docs/projects/assets/privacy
+- Third-party asset security: https://create.roblox.com/docs/scripting/security/third-party-vulnerabilities
+- Content loading: https://create.roblox.com/docs/reference/engine/classes/ContentProvider
+- Studio testing modes: https://create.roblox.com/docs/studio/testing-modes
+- Instance streaming: https://create.roblox.com/docs/workspace/streaming
 
 The Roblox index explicitly separates Engine APIs from Open Cloud APIs. Engine APIs are Luau objects accessed inside an experience with `game:GetService()` and other runtime objects. Open Cloud APIs are HTTP endpoints called from external servers or tools. Do not mix them.
 

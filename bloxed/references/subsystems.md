@@ -12,7 +12,7 @@ Use for player data, settings, inventory, stats, progress, leaderboards, bans, a
 - Use `UpdateAsync` for concurrent mutation.
 - Keep transforms pure and non-yielding.
 - Add schema versioning, defaults, migration, and recovery.
-- Verify Studio API access and test on a non-production place before live data changes.
+- Verify Studio API access and use an isolated test experience before persistent tests; places within one experience share DataStores. See `validation-loops.md` for test adapters and namespaces.
 
 ## Networking And Multiplayer
 
@@ -44,6 +44,11 @@ Use for icons, thumbnails, badges, UI sprites, generated game imagery, and impor
 - Use transparent backgrounds by default for icons and UI sprites.
 - Preserve the referenced asset's exact pixel dimensions when a reference is provided, unless the user names a different target size.
 - Verify output dimensions and alpha transparency with local image tools when possible before handing off assets.
+- For inventories, uploads, permission/moderation state, and actual load checks, use `asset-pipeline.md`.
+
+## Models, Terrain, And Maps
+
+Use `world-building.md` for asset production choices, safe imported models, blockouts, avatar scale, collision, incremental scene construction, and traversal/streaming checks. Use `asset-pipeline.md` when external asset IDs or third-party dependencies are involved.
 
 ## Animation, VFX, And Audio
 
@@ -53,7 +58,7 @@ Use for character animation, emotes, marker events, TweenService, particles, bea
 - Use animation markers to synchronize hitboxes, sounds, VFX, and gameplay windows.
 - Use TweenService for UI and property animation; avoid busy loops.
 - Pool expensive VFX where repeated bursts occur.
-- Preload critical animations, images, meshes, and audio.
+- Preload supported critical content selectively; inspect per-asset results and test actual playback/rendering. See `asset-pipeline.md` for limitations and load verification.
 - Verify current audio APIs before choosing between newer graph-style audio and legacy Sound/SoundGroup patterns.
 
 ## Physics, Vehicles, And World Interaction

@@ -77,6 +77,7 @@ npx skills add leftautomated/bloxed-skills --skill bloxed -g -a codex -y
 - Observability, traceable debugging, AnalyticsService, Error Report, and Creator Hub monitoring
 - Native-first external service decisions with HttpService, Secrets Store, Open Cloud, and backend/database boundaries
 - UI/HUD, icons, image assets, animation, VFX, audio, physics, NPCs, teleport, and matchmaking
+- Full-game build records, asset provenance and load checks, safe model intake, map production, and first-session/device QA
 - Monetization, security, performance, publishing, liveops, and validation loops
 
 ## Structure
@@ -87,6 +88,7 @@ bloxed/
 ├── agents/openai.yaml
 ├── references/
 │   ├── architecture.md
+│   ├── asset-pipeline.md
 │   ├── current-docs.md
 │   ├── game-design.md
 │   ├── observability-external-services.md
@@ -94,7 +96,8 @@ bloxed/
 │   ├── studio-mcp.md
 │   ├── subsystems.md
 │   ├── tooling-projects.md
-│   └── validation-loops.md
+│   ├── validation-loops.md
+│   └── world-building.md
 └── scripts/
     ├── bloxed_doctor.py
     └── eval_bloxed.py

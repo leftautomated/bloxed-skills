@@ -15,6 +15,36 @@ Capture these before building:
 
 If the user gives only a genre, make a small assumption set and keep scope to a vertical slice.
 
+Ask only about missing choices that materially change the build: player mode, target devices, scope, or a required creative direction. Reuse answers already in the project and make reversible assumptions explicit. A complete questionnaire is not a prerequisite to a first playable loop.
+
+## Full-game Build Record
+
+For a game build spanning multiple milestones, extend the existing design/task record, or create a concise record in the project's documentation location. Small features do not need a separate build document.
+
+Keep enough state to resume work:
+
+- Player promise, loop, player count, controls/devices, visual direction, and MVP boundaries.
+- Systems and dependencies, saved-data schema, and server/client contracts.
+- Map zones and connections, UI screens, and essential music/SFX.
+- Asset inventory with logical keys and production needs; use `asset-pipeline.md` when producing or importing assets.
+- Monetization decision, including none; add products only when in scope, with exact benefits and intended prices.
+- Target creator, experience/universe, and place when known; distinguish local work from uploads, product creation, publishing, and public access.
+- Milestone state, changed files/instances, created IDs, blockers, and verification evidence. Distinguish implemented, tested, and released.
+
+Update at meaningful milestones. On resume, reconcile the record with files, the connected Studio place, and external IDs before repeating work. Reuse existing assets and products rather than creating duplicates from a stale checklist.
+
+## Production Order
+
+Use dependency order rather than a mandatory phase sequence:
+
+1. Inspect existing work and choose the source of truth. Preserve the place's content and the user's established workflow.
+2. Block out enough world and UI to implement the core loop; load `world-building.md` for map/model work.
+3. Prove the first loop with local/test assets and safe persistence boundaries before broad content generation.
+4. Add progression and other requested systems, then replace temporary assets through the project's registry. Missing upload or product IDs should leave the affected feature disabled and explicitly pending.
+5. Verify the first-session journey, failure/recovery paths, and target devices before release preparation.
+
+Missing Studio or account access blocks the checks or external actions that need it; continue useful file-based work and record what remains unverified. A playable build, published version, and public experience are separate outcomes.
+
 ## Core Loop Template
 
 1. Player sees a clear goal.

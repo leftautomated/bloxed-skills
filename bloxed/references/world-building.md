@@ -1,0 +1,34 @@
+# Models, Maps, And World Building
+
+Use for terrain, structures, props, procedural construction, generated models, scene composition, and traversal. Inspect existing place content and source mappings before adding or replacing geometry.
+
+## Blockout And Scale
+
+- Describe spawn, zones, connections, landmarks, interaction points, hazards, and recovery/respawn paths. Block out the first playable route before decorating the full map.
+- Test scale with the project's actual avatar rig, allowed avatar sizes, camera, movement/jump settings, and NPC/vehicle dimensions. Do not assume one universal avatar, doorway, or jump size.
+- Use a consistent coordinate convention and meaningful zone/model names. Keep gameplay tags and interaction anchors aligned with the code's contracts.
+
+## Choose The Production Method
+
+- Use parts or deterministic procedural construction for simple geometry and tunable structures.
+- Use existing mesh/DCC workflows or available generation tools for distinctive shapes and hero props. Discover actual tool capabilities; do not assume mesh or scene generation is installed.
+- Reuse reviewed project assets first. For Creator Store/Toolbox intake and uploads, load `asset-pipeline.md`.
+- Keep reusable templates in the project's asset containers and place only active instances in `Workspace`. Preserve source models and generation parameters so revisions remain reproducible.
+
+Inspect generated/imported geometry from several angles. Check silhouette, materials, avatar scale, pivot/orientation, and moving-part structure before repeating it across a map.
+
+## Incremental Construction
+
+- Build in bounded zones or small subtrees. Give procedural output a deterministic seed and a clearly owned destination so reruns update that output without deleting unrelated work or duplicating the map.
+- Keep long operations responsive with bounded batches and yields where the chosen tool/runtime supports them. Inspect each result before starting the next dependent operation.
+- Set anchoring, assemblies, collision groups, and `CanCollide`/`CanTouch`/`CanQuery` deliberately. Use simple collision for decoration where appropriate and test collision on gameplay surfaces.
+- Keep moving assemblies and constraints coherent; do not anchor every generated part indiscriminately. Use the project's pivot conventions without requiring `PrimaryPart` for every model.
+- Apply lighting, atmosphere, audio, and VFX after the route is playable. Profile on target devices; fixed part/triangle counts are not universal performance budgets.
+
+## Traversal And Streaming Checks
+
+Walk the route as a player, not only with the editor camera. Check spawn clearance, doors/stairs/jumps, camera obstruction, checkpoints, respawn, interaction reach, boundaries, and recovery from falls or stuck states. Capture representative views to review visual problems; screenshots alone do not establish playability.
+
+Inspect the place's streaming settings and current [instance streaming documentation](https://create.roblox.com/docs/workspace/streaming) before changing them. Test travel, respawn, and distant interactions with streamed content; client scripts must tolerate world instances arriving and leaving. Use per-model persistence selectively rather than keeping the whole map resident.
+
+For multiplayer interactions, check ownership and collision from more than one client. Use the [Studio testing modes](https://create.roblox.com/docs/studio/testing-modes) supported by the installed version, including device/network simulation when relevant. Record traversal and performance checks actually run, and leave unavailable checks explicit.
