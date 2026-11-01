@@ -72,10 +72,10 @@ Findings should include exploit path, impact, fix, and verification.
 
 ## Performance Loop
 
-1. Identify the bottleneck type: CPU, memory, network, physics, rendering, UI fill rate, DataStore/HTTP latency, or asset loading.
+1. State the target device/quality/workload and identify the bottleneck type: CPU, memory, network, physics, rendering, UI fill rate, DataStore/HTTP latency, or asset loading.
 2. Measure with Studio Developer Console, MicroProfiler, Script Profiler, memory view, network stats, or focused logging.
-3. Reduce object count, event frequency, per-frame work, replication volume, transparent UI/VFX, or pathfinding recomputation.
-4. Re-measure after the change.
+3. Choose a targeted change using `performance-patterns.md`: object reuse, update cadence, spatial queries, replication volume, transparent UI/VFX, or native rendering/streaming controls.
+4. Re-measure under the same conditions, including spikes, and report memory, visual, responsiveness, or correctness tradeoffs. Device emulation alone does not verify real device performance.
 
 Avoid optimizing unmeasured code unless the issue is a known correctness risk.
 

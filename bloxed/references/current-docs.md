@@ -27,6 +27,10 @@ Start from the live agent index:
 - Content loading: https://create.roblox.com/docs/reference/engine/classes/ContentProvider
 - Studio testing modes: https://create.roblox.com/docs/studio/testing-modes
 - Instance streaming: https://create.roblox.com/docs/workspace/streaming
+- Frame/update scheduling: https://create.roblox.com/docs/reference/engine/classes/RunService
+- Spatial queries: https://create.roblox.com/docs/reference/engine/classes/WorldRoot
+- Performance diagnosis: https://create.roblox.com/docs/performance-optimization/identify
+- Performance patterns: https://create.roblox.com/docs/performance-optimization/improve
 
 The Roblox index explicitly separates Engine APIs from Open Cloud APIs. Engine APIs are Luau objects accessed inside an experience with `game:GetService()` and other runtime objects. Open Cloud APIs are HTTP endpoints called from external servers or tools. Do not mix them.
 

@@ -2,6 +2,8 @@
 
 Use this reference after identifying the system being designed, changed, or reviewed. For exact APIs, fetch the relevant current docs from `current-docs.md`.
 
+For measured bottlenecks in any subsystem, load `performance-patterns.md` to choose among pooling, time slicing, spatial queries, and native rendering/streaming controls.
+
 ## Persistence And Profiles
 
 Use for player data, settings, inventory, stats, progress, leaderboards, bans, and cross-server state.
@@ -57,9 +59,13 @@ Use for character animation, emotes, marker events, TweenService, particles, bea
 - Load and play animations through current Animator patterns.
 - Use animation markers to synchronize hitboxes, sounds, VFX, and gameplay windows.
 - Use TweenService for UI and property animation; avoid busy loops.
-- Pool expensive VFX where repeated bursts occur.
+- Pool repeated VFX containers when measured churn warrants it; prefer native emitters for individual particles. See `performance-patterns.md` for capacity, reset, and lifetime handling.
 - Preload supported critical content selectively; inspect per-asset results and test actual playback/rendering. See `asset-pipeline.md` for limitations and load verification.
 - Verify current audio APIs before choosing between newer graph-style audio and legacy Sound/SoundGroup patterns.
+
+## Movement, Combat, And Cameras
+
+Use `game-feel.md` for frame timing, coyote time, input buffering, acceleration/braking choices, attack hit/hurt volumes, fast projectile sweeps, invulnerability, camera damping/shake, and impact feedback. Keep server-owned combat/movement rules separate from local presentation.
 
 ## Physics, Vehicles, And World Interaction
 

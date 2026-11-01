@@ -78,6 +78,7 @@ npx skills add leftautomated/bloxed-skills --skill bloxed -g -a codex -y
 - Native-first external service decisions with HttpService, Secrets Store, Open Cloud, and backend/database boundaries
 - UI/HUD, icons, image assets, animation, VFX, audio, physics, NPCs, teleport, and matchmaking
 - Full-game build records, asset provenance and load checks, safe model intake, map production, and first-session/device QA
+- Game feel, input buffering, camera/combat feedback, frame budgets, pooling, spatial queries, and time slicing
 - Monetization, security, performance, publishing, liveops, and validation loops
 
 ## Structure
@@ -91,7 +92,9 @@ bloxed/
 │   ├── asset-pipeline.md
 │   ├── current-docs.md
 │   ├── game-design.md
+│   ├── game-feel.md
 │   ├── observability-external-services.md
+│   ├── performance-patterns.md
 │   ├── rojo-workflows.md
 │   ├── studio-mcp.md
 │   ├── subsystems.md

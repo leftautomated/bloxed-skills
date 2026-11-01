@@ -1,6 +1,6 @@
 ---
 name: bloxed
-description: Roblox game development workflow hub for planning, building, debugging, reviewing, and shipping Roblox experiences. Use for Roblox Studio, Luau, Rojo/Aftman/Wally/Selene/StyLua projects, Rojo serve/build/sourcemaps, Script Sync or Studio MCP workflows, server-client architecture, DataStores, remotes, UI/HUD, icons, image assets, models, maps, terrain, animation, VFX, audio, physics, NPCs, monetization, Open Cloud, HttpService, observability, external services, performance, security, testing, publishing, and live operations.
+description: Roblox game development workflow hub for planning, building, debugging, reviewing, and shipping Roblox experiences. Use for Roblox Studio, Luau, Rojo/Aftman/Wally/Selene/StyLua projects, Rojo serve/build/sourcemaps, Script Sync or Studio MCP workflows, server-client architecture, DataStores, remotes, UI/HUD, icons, image assets, models, maps, terrain, game feel, animation, VFX, audio, physics, NPCs, monetization, Open Cloud, HttpService, observability, external services, performance, security, testing, publishing, and live operations.
 ---
 
 # Bloxed
@@ -29,7 +29,8 @@ Treat these as invocation intents even when the user does not type them literall
 | `bloxed:debug` | `studio-mcp.md`, `validation-loops.md`, topic file from `subsystems.md` | Repro, root cause, patch, regression check |
 | `bloxed:review` | `architecture.md`, `subsystems.md`, `validation-loops.md` | Findings first, with file/line evidence and concrete fixes |
 | `bloxed:security` | `architecture.md`, `subsystems.md`, `validation-loops.md` | Remote, economy, persistence, purchase, and exploit review |
-| `bloxed:performance` | `subsystems.md`, `studio-mcp.md`, `validation-loops.md` | Bottleneck hypothesis, profiler route, targeted optimization |
+| `bloxed:feel` | `game-feel.md`, `architecture.md`, `validation-loops.md` | Responsive movement, combat and camera feedback with consistent timing and authority |
+| `bloxed:performance` | `performance-patterns.md`, `subsystems.md`, `studio-mcp.md`, `validation-loops.md` | Measured bottleneck, frame/memory budget, targeted optimization, and comparison |
 | `bloxed:asset` | `asset-pipeline.md`, `subsystems.md`, `validation-loops.md` | Reference-matched assets, preserved sources, verified ownership and IDs, and import-ready outputs |
 | `bloxed:world` | `world-building.md`, `studio-mcp.md`, `validation-loops.md` | Models, terrain, maps, safe asset imports, and verified player traversal |
 | `bloxed:rojo` | `rojo-workflows.md`, `tooling-projects.md`, `validation-loops.md` | Rojo docs-first setup, sync, plugin, serve/build/sourcemap, multi-place, and toolchain guidance |
@@ -45,7 +46,7 @@ For a full game spanning multiple milestones, keep the brief, progress, asset ID
 
 ## Work Loop
 
-1. Classify the task: new game, feature, bug, review, security, performance, asset, world/model building, observability, external integration, Studio automation, docs lookup, or release.
+1. Classify the task: new game, feature, bug, review, security, game feel, performance, asset, world/model building, observability, external integration, Studio automation, docs lookup, or release.
 2. Inspect local context: run the doctor script, read `AGENTS.md`/project guidance, inspect Rojo/project manifests, and identify the active language/toolchain.
 3. Check current docs for volatile facts: APIs, deprecations, limits, policies, Open Cloud endpoints, HttpService, analytics events, observability dashboards, purchase behavior, and Studio MCP setup.
 4. Load the minimum relevant reference file from this skill. Avoid loading all references by default.
@@ -64,6 +65,8 @@ After editing this skill, run `python3 <skill-dir>/scripts/eval_bloxed.py <skill
 - [references/tooling-projects.md](references/tooling-projects.md): Rojo, Script Sync, Aftman, Wally, Selene, StyLua, Roblox-TS, and project layout choices.
 - [references/rojo-workflows.md](references/rojo-workflows.md): docs-first Rojo lookup workflow, pinned CLI checks, `serve`, plugin sync, `build`, sourcemaps, Aftman/Rokit execution, multi-place routing, and safety guardrails.
 - [references/game-design.md](references/game-design.md): concepts, core loops, genre templates, progression, retention, ethical monetization, and liveops.
+- [references/game-feel.md](references/game-feel.md): frame timing, jump forgiveness, combat volumes, swept hit detection, camera response, impact feedback, and accessibility.
+- [references/performance-patterns.md](references/performance-patterns.md): frame budgets, pooling, time slicing, spatial queries, overdraw, native rendering, and measured tradeoffs.
 - [references/asset-pipeline.md](references/asset-pipeline.md): asset inventories, provenance, uploads, permissions, moderation, load verification, and safe third-party imports.
 - [references/world-building.md](references/world-building.md): model production, map blockouts, avatar scale, collision, incremental builds, streaming, and traversal checks.
 - [references/architecture.md](references/architecture.md): Roblox runtime boundaries, server authority, remotes, module structure, data ownership, cleanup, and resilience.

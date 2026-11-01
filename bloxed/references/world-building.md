@@ -20,6 +20,7 @@ Inspect generated/imported geometry from several angles. Check silhouette, mater
 ## Incremental Construction
 
 - Build in bounded zones or small subtrees. Give procedural output a deterministic seed and a clearly owned destination so reruns update that output without deleting unrelated work or duplicating the map.
+- For saved procedural worlds, retain the generator version, parameters, and player edits alongside the seed. Derive independent random streams or coordinate-based samples per chunk/feature so traversal order or an extra random call does not shift unrelated content. Rebuilding from a seed alone is insufficient after generator changes; test repeatability and migration before replacing saved content.
 - Keep long operations responsive with bounded batches and yields where the chosen tool/runtime supports them. Inspect each result before starting the next dependent operation.
 - Set anchoring, assemblies, collision groups, and `CanCollide`/`CanTouch`/`CanQuery` deliberately. Use simple collision for decoration where appropriate and test collision on gameplay surfaces.
 - Keep moving assemblies and constraints coherent; do not anchor every generated part indiscriminately. Use the project's pivot conventions without requiring `PrimaryPart` for every model.
