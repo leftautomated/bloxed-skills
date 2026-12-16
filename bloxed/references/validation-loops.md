@@ -33,11 +33,11 @@ If a tool is missing, report that and continue with available checks.
 4. Implement client presentation.
 5. Add tests for pure logic where the project supports tests.
 6. Run static/build checks.
-7. Verify in Studio or provide exact manual playtest steps.
+7. Verify gameplay in Studio using the [playtest loop](playtest.md). If blocked, run available isolated tests and report the blocker and exact pending steps.
 
 ## First-session And Device QA
 
-For a full game or a change spanning multiple systems, exercise the first player journey: spawn, onboarding, first action/reward, upgrade or next goal, and a zone/round transition where relevant. For smaller tasks, test the affected journey.
+Follow [playtest.md](playtest.md) for persona coverage, exploratory branches and interruption timing. For a full game or a change spanning multiple systems, exercise the first player journey: spawn, onboarding, first action/reward, upgrade or next goal, and a zone/round transition where relevant. For smaller tasks, test the affected journey.
 
 - Check consequential state on the server and presentation/input on the client. A standalone Luau probe does not replace exercising the game's real bootstrap and interaction path.
 - Check relevant interruptions: death/reset, insufficient currency, repeated input, disconnect/rejoin, and leaving during an action. Verify recovery without duplicate grants or lost progress.
@@ -50,8 +50,8 @@ For a full game or a change spanning multiple systems, exercise the first player
 1. Reproduce or infer the failure from logs and code.
 2. Identify the smallest failing contract.
 3. Patch root cause, not only symptoms.
-4. Add a regression check if feasible.
-5. Verify the original path and a nearby edge case.
+4. Preserve a failing regression case for each gameplay bug. Use a repeatable Studio case if automation is unavailable.
+5. Replay the original path, a nearby edge case and affected regressions using [playtest.md](playtest.md).
 
 ## Security Loop
 
@@ -129,7 +129,7 @@ Do not make an external backend authoritative for gameplay state without a rollb
 Before shipping:
 
 - Static/build checks pass.
-- Studio playtest covers solo and multiplayer where relevant.
+- Run the full applicable [playtest suite](playtest.md) on the release build, including solo and multiplayer where relevant. Keep failures and pending checks visible and withhold a verified result until they pass.
 - DataStore/API behavior tested with the isolation checks above.
 - Purchases tested with current Roblox test procedures.
 - Required assets checked for moderation/permissions and actual load in the target experience; see `asset-pipeline.md`.

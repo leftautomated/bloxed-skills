@@ -1,4 +1,4 @@
 interface:
   display_name: "Bloxed"
-  short_description: "Roblox game development and asset workflow hub"
-  default_prompt: "Use $bloxed to plan, build, create assets, verify, or ship a Roblox experience."
+  short_description: "Roblox development, assets and gameplay testing"
+  default_prompt: "Use $bloxed to plan, build, create assets, playtest, or ship a Roblox experience."

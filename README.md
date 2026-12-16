@@ -81,6 +81,18 @@ npx skills add leftautomated/bloxed-skills --skill bloxed -g -a codex -y
 - Game feel, input buffering, camera/combat feedback, frame budgets, pooling, spatial queries, and time slicing
 - Monetization, security, performance, publishing, liveops, and validation loops
 
+## Playtesting
+
+Ask for `bloxed:playtest` or describe the behavior you want tested.
+
+```text
+Use $bloxed to playtest the game as all applicable personas. Quit during critical actions, rejoin, explore alternate routes, fix reproducible bugs and replay regressions.
+```
+
+For a smaller change, the skill targets the affected journey. It records failed, blocked and untested cases separately. The agent uses available Studio tools for actual play. The [playtest guide](bloxed/references/playtest.md) covers ten personas, timing checks and replay. The bundled Python helper generates plans, checks observations and can run a project-supplied driver. It does not include a Roblox runtime.
+
+The [Studio cleanup workflow](bloxed/references/studio-mcp.md#studio-session-ownership) reuses an editor across cases and preserves existing sessions. Studio drivers must support inventory and targeted cleanup. The runner checks the before and after inventories and rejects unresolved cleanup. It never kills Studio processes itself.
+
 ## Structure
 
 ```text
@@ -95,6 +107,7 @@ bloxed/
 │   ├── game-feel.md
 │   ├── observability-external-services.md
 │   ├── performance-patterns.md
+│   ├── playtest.md
 │   ├── rojo-workflows.md
 │   ├── studio-mcp.md
 │   ├── subsystems.md
@@ -103,7 +116,8 @@ bloxed/
 │   └── world-building.md
 └── scripts/
     ├── bloxed_doctor.py
-    └── eval_bloxed.py
+    ├── eval_bloxed.py
+    └── playtest.py
 ```
 
 ## Verify

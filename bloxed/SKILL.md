@@ -1,6 +1,6 @@
 ---
 name: bloxed
-description: Roblox game development workflow hub for planning, building, debugging, reviewing, and shipping Roblox experiences. Use for Roblox Studio, Luau, Rojo/Aftman/Wally/Selene/StyLua projects, Rojo serve/build/sourcemaps, Script Sync or Studio MCP workflows, server-client architecture, DataStores, remotes, UI/HUD, icons, image assets, models, maps, terrain, game feel, animation, VFX, audio, physics, NPCs, monetization, Open Cloud, HttpService, observability, external services, performance, security, testing, publishing, and live operations.
+description: Roblox game development workflow hub for planning, building, debugging, reviewing, and shipping Roblox experiences. Use for Roblox Studio, Luau, Rojo/Aftman/Wally/Selene/StyLua projects, Rojo serve/build/sourcemaps, Script Sync or Studio MCP workflows, server-client architecture, DataStores, remotes, UI/HUD, icons, image assets, models, maps, terrain, game feel, animation, VFX, audio, physics, NPCs, monetization, Open Cloud, HttpService, observability, external services, performance, security, playtesting with player personas, disconnect and rejoin tests, regression testing, publishing, and live operations.
 ---
 
 # Bloxed
@@ -15,6 +15,7 @@ Bloxed is a Roblox game development command hub. It routes broad Roblox requests
 - Keep server authority as the default posture. Clients own input, camera, UI, and cosmetics; servers validate state, economy, persistence, rewards, combat, inventory, and purchases.
 - Prefer Roblox-native services first: DataStore, OrderedDataStore, MemoryStore, MessagingService, TeleportService, Configs, Secrets Store, AnalyticsService, Error Report, and Creator Hub observability. Use external databases or services only behind an explicit server-side integration boundary.
 - Prefer file-based workflows with Rojo/Script Sync when present. Use Studio MCP only when tools are available and the task benefits from live data model inspection, playtesting, console output, screenshots, or direct instance editing.
+- Before opening, syncing or testing in Studio, follow [Studio session ownership](references/studio-mcp.md#studio-session-ownership). Reuse one suitable editor per target. On every exit, stop play you started, close only your disposable sessions and verify the final inventory. Preserve pre-existing windows and unsaved work.
 - For UI changes, prefer editing existing GUI instances, Rojo-mapped UI assets, or Studio data-model GUI objects over adding runtime script overrides. Use client scripts for behavior, state binding, animation, and genuinely dynamic UI generation.
 - For icon or image asset creation from references, preserve the referenced art style, use a transparent background by default, and match the reference asset's exact pixel dimensions unless the user specifies otherwise. Inspect dimensions and alpha when possible, then verify the generated output before delivery.
 
@@ -36,11 +37,14 @@ Treat these as invocation intents even when the user does not type them literall
 | `bloxed:rojo` | `rojo-workflows.md`, `tooling-projects.md`, `validation-loops.md` | Rojo docs-first setup, sync, plugin, serve/build/sourcemap, multi-place, and toolchain guidance |
 | `bloxed:observability` | `observability-external-services.md`, `architecture.md`, `validation-loops.md` | Traceable debugging, analytics, error reports, dashboards, and operational context |
 | `bloxed:external` | `observability-external-services.md`, `current-docs.md`, `architecture.md` | Native-first decision, HttpService/backend boundary, secrets, data ownership, and failure plan |
-| `bloxed:studio` | `studio-mcp.md`, `tooling-projects.md` | Studio/Script Sync/MCP setup, inspection, playtest, or data model change |
+| `bloxed:playtest` | `playtest.md`, `studio-mcp.md`, `validation-loops.md` | Play as different players, interrupt critical actions, explore, reproduce and replay regressions with evidence |
+| `bloxed:studio` | `studio-mcp.md`, `tooling-projects.md` | Studio setup, inspection, session reuse, cleanup or data model change |
 | `bloxed:ship` | `game-design.md`, `subsystems.md`, `validation-loops.md` | Publishing, release, rollback, telemetry, and liveops checklist |
 | `bloxed:docs` | `current-docs.md` | Current-source API lookup with official links |
 
 If the user asks for an entire game, start with `bloxed:new-game`. If the user names a subsystem, skip broad design and load `subsystems.md` plus the current official docs for that service.
+
+Use `bloxed:playtest` for requests to try the game, hunt bugs, mimic players or test quitting at bad times. Also load [references/playtest.md](references/playtest.md) for playable milestones, gameplay changes, gameplay bug fixes and release checks. Run the affected journey for a small change and the full applicable suite for a game or release. Preserve review-only scope.
 
 For a full game spanning multiple milestones, keep the brief, progress, asset IDs, and verification evidence in the project's existing planning record; see `game-design.md`. Load asset or world references when reaching those stages, and resume from observed project state.
 
@@ -52,12 +56,12 @@ For a full game spanning multiple milestones, keep the brief, progress, asset ID
 4. Load the minimum relevant reference file from this skill. Avoid loading all references by default.
 5. Define authority, ownership, and trace context for features that cross remotes, persistence, MemoryStore, Teleport, Marketplace, HttpService, or Open Cloud.
 6. Implement in the repo using existing patterns. Keep code `--!strict` where the project supports it, use `game:GetService`, avoid deprecated APIs, and preserve user changes.
-7. Validate with the best available loop: static tools, package/build commands, tests, Studio MCP/playtest, console logs, profiler checks, analytics/error checks, and manual test steps.
+7. Run applicable static checks, builds, tests, profiling and telemetry checks. For gameplay, play the relevant cases, capture observations and replay regressions after fixes. Report unavailable runtime checks as pending. Manual steps alone never count as verification.
 8. Report what changed, what was verified, and any Studio-only or account-only steps the user must perform.
 
 ## Skill Evals
 
-After editing this skill, run `python3 <skill-dir>/scripts/eval_bloxed.py <skill-dir>`. The eval checks command routing coverage, reference link integrity, current-doc sourcing discipline, trigger coverage, and doctor-script behavior on a synthetic Rojo project.
+After editing this skill, run `python3 <skill-dir>/scripts/eval_bloxed.py <skill-dir>`. The eval checks command routing coverage, reference link integrity, current-doc sourcing discipline, trigger coverage, project detection on a synthetic Rojo project, and playtest replay with planted failures.
 
 ## Reference Map
 
@@ -72,6 +76,7 @@ After editing this skill, run `python3 <skill-dir>/scripts/eval_bloxed.py <skill
 - [references/architecture.md](references/architecture.md): Roblox runtime boundaries, server authority, remotes, module structure, data ownership, cleanup, and resilience.
 - [references/subsystems.md](references/subsystems.md): DataStores, networking, UI, animation, VFX, audio, physics, NPCs, monetization, teleport, matchmaking, Open Cloud, analytics, and liveops.
 - [references/observability-external-services.md](references/observability-external-services.md): native-first observability, trace context, Roblox dashboards, HttpService, Secrets Store, external backends, databases, and operational failure modes.
+- [references/playtest.md](references/playtest.md): personas, exploratory play, timed disconnects, regression replay and evidence checks with [scripts/playtest.py](scripts/playtest.py).
 - [references/studio-mcp.md](references/studio-mcp.md): Studio MCP/Script Sync modes, safety boundaries, live inspection, playtesting, and troubleshooting.
 - [references/validation-loops.md](references/validation-loops.md): build, test, review, security, performance, and publish loops.
 

@@ -39,6 +39,12 @@ CASES = [
         "refs": ["studio-mcp.md", "validation-loops.md"],
     },
     {
+        "id": "persona_playtest",
+        "prompt": "Playtest like a bored kid and a speedrunner. Quit mid reward and check progress on rejoin.",
+        "intent": "bloxed:playtest",
+        "refs": ["playtest.md", "studio-mcp.md", "validation-loops.md"],
+    },
+    {
         "id": "performance_pass",
         "prompt": "Players report lag around NPC pathfinding and particle effects; profile and optimize it.",
         "intent": "bloxed:performance",
@@ -99,6 +105,8 @@ REQUIRED_DESCRIPTION_TERMS = [
     "external services",
     "performance",
     "security",
+    "playtesting",
+    "player personas",
 ]
 
 REQUIRED_DOC_URLS = [
@@ -449,6 +457,175 @@ def check_doctor(skill_dir: Path) -> list[Result]:
         return checks
 
 
+def check_playtest(skill_dir: Path) -> list[Result]:
+    """Exercise the real CLI on disposable, simulated game state."""
+    cli = [sys.executable, str(skill_dir / "scripts" / "playtest.py")]
+    checks = []
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+
+        def invoke(name, args, code=0, contains=""):
+            proc = subprocess.run(cli + args, cwd=root, text=True, capture_output=True, timeout=20)
+            ok = proc.returncode == code and contains in proc.stdout + proc.stderr
+            detail = f"exit {code} {contains}" if ok else f"exit {proc.returncode}: {proc.stdout} {proc.stderr}"
+            checks.append(result(f"playtest.{name}", ok, detail.strip()))
+            return proc.stdout
+
+        full = invoke("plan", ["plan", "--action", "reward", "--action", "save"])
+        if not checks[-1].ok:
+            return checks
+        expected = {"baseline", "explore", "kid", "bored", "hacker", "speedrunner", "completionist",
+                    "afk", "rage-quitter", "newcomer", "laggy", "griefer"}
+        expected.update(f"quit/{action}/{phase}" for action in ("reward", "save")
+                        for phase in ("before", "during", "after"))
+        checks.append(result("playtest.coverage", set(json.loads(full)["cases"]) == expected,
+                             "ten personas, baseline, exploration and three windows per action"))
+
+        focused = invoke("focused", ["plan", "--persona", "speedrunner", "--action", "reward", "--seed", "17"])
+        if not checks[-1].ok:
+            return checks
+        plan = json.loads(focused)
+        suite = root / "suite.json"
+        for name, case in plan["cases"].items():
+            case["mode"] = "fixture"
+            case["steps"] = ["claim", "retry"]
+            if name.startswith("quit/"):
+                phase = name.split("/")[-1]
+                case["steps"].insert(0, "leave-" + phase)
+                case["expect"]["server.loaded.coins"] = 10 if phase == "after" else 0
+            case["expect"].update({"server.retry.coins": 10, "client.coins": 10})
+        suite.write_text(json.dumps(plan), encoding="utf-8")
+        # The fixture receives actions only. Simulate losing the claim marker on rejoin.
+        (root / "driver.py").write_text("""
+import json, sys
+request = json.load(sys.stdin)
+assert 'expect' not in request and request['mode'] == 'fixture'
+steps = request['steps']
+actual = {}
+coins = 0
+claimed = False
+if steps[0].startswith('leave-'):
+    phase = steps[0][6:]
+    actual.update(phase=phase, disconnected=True, rejoined=True)
+    if phase == 'after':
+        coins = 10
+        claimed = sys.argv[1] == 'fixed'
+actual['server.loaded.coins'] = coins
+for step in steps:
+    if step in ('claim', 'retry') and not claimed:
+        coins += 10
+        claimed = True
+actual.update({'server.retry.coins': coins, 'client.coins': coins})
+print(json.dumps(dict(request, actual=actual, errors=[], evidence=str(steps))))
+""", encoding="utf-8")
+
+        def run(build):
+            return ["run", "suite.json", build + ".jsonl", "--build", build,
+                    "--driver", sys.executable, "driver.py", build]
+
+        invoke("duplicate_grant", run("broken"), 1, "server.retry.coins expected 10, got 20")
+        invoke("fixed_replay", run("fixed"), 0, "6/6 cases passed")
+        if not checks[-1].ok:
+            return checks
+        invoke("preserve_log", run("fixed"), 2)
+        invoke("crash", ["run", "suite.json", "crash.jsonl", "--build", "test",
+                         "--driver", sys.executable, "-c", "raise SystemExit(1)"], 1, "BLOCKED baseline")
+        check = ["check", "suite.json", "test.jsonl", "--build", "fixed"]
+        rows = [json.loads(line) for line in (root / "fixed.jsonl").read_text().splitlines()]
+        last = rows.pop()
+        log = root / "test.jsonl"
+
+        def verify(name, tail, code, message):
+            log.write_text("".join(json.dumps(row) + "\n" for row in rows + tail), encoding="utf-8")
+            invoke(name, check, code, message)
+
+        verify("interrupted", [], 1, "UNTESTED quit/reward/after")
+        verify("duplicate_row", [last, last], 2, "duplicate case")
+        verify("blocked", [dict(last, blocked="no session")], 1, "BLOCKED")
+        verify("error", [dict(last, errors=["runtime fault"])], 1, "FAIL")
+        for key, value in (("build", "stale"), ("seed", 18), ("mode", "studio"), ("evidence", " ")):
+            verify(key, [dict(last, **{key: value})], 1, "UNTESTED")
+        actual = last["actual"]
+        verify("wrong_window", [dict(last, actual=dict(actual, phase="before"))], 1, "UNTESTED")
+        verify("rejoin", [dict(last, actual=dict(actual, rejoined=1))], 1, "FAIL")
+        verify("lost_then_restored", [dict(last, actual={**actual, "server.loaded.coins": 0})], 1, "FAIL")
+        del actual["client.coins"]
+        verify("missing_observation", [last], 1, "UNTESTED")
+        plan["cases"]["griefer"] = dict(plan["cases"]["speedrunner"], mode="multiplayer")
+        suite.write_text(json.dumps(plan))
+        invoke("undeclared_persona", check, 2, "include this persona")
+        del plan["cases"]["griefer"]
+        del plan["cases"][last["id"]]["expect"]["client.coins"]
+        suite.write_text(json.dumps(plan))
+        invoke("missing_assertion", check, 2, "recovery assertion")
+        del plan["cases"][last["id"]]
+        suite.write_text(json.dumps(plan))
+        invoke("removed_case", check, 2, "missing planned cases")
+
+        # A driver process per request, with a disposable file standing in for an editor.
+        studio = {"seed": 17, "personas": ["kid"], "actions": [], "cases": {
+            name: {"mode": "studio", "steps": ["spawn"], "expect": {"client.ready": True}}
+            for name in ("baseline", "kid", "explore")
+        }}
+        suite.write_text(json.dumps(studio))
+        (root / "studio.py").write_text("""
+import json, sys, time
+from pathlib import Path
+request = json.load(sys.stdin)
+run = request['run']
+scenario = request['build']
+editor = Path(run)
+windows = {'borrowed': 'edit:lobby'}
+if 'operation' in request:
+    pending = []
+    if request['operation'] == 'inventory':
+        if scenario == 'stale':
+            pending.append('prior-run')
+    else:
+        if scenario == 'leftover':
+            windows['new'] = 'start'
+        elif scenario == 'changed':
+            windows['borrowed'] = 'play:lobby'
+        elif scenario == 'cleanup-error':
+            raise SystemExit(1)
+        else:
+            editor.unlink()
+    print(json.dumps(dict(request, windows=windows, pending=pending)))
+else:
+    editor.touch()
+    if scenario == 'crashed':
+        raise SystemExit(1)
+    if scenario == 'timeout':
+        time.sleep(30)
+    token = request['id'] if scenario == 'rotated' else 'new'
+    print(json.dumps(dict(request, editor=token, actual={'client.ready': True}, errors=[], evidence='spawned')))
+""", encoding="utf-8")
+
+        def studio_run(scenario, code, message):
+            args = ["run", "suite.json", scenario + ".jsonl", "--build", scenario]
+            if scenario == "timeout":
+                args.extend(["--timeout", "2"])
+            invoke("studio." + scenario, args + ["--driver", sys.executable, "studio.py"], code, message)
+            return [json.loads(line) for line in (root / (scenario + ".jsonl")).read_text().splitlines()]
+
+        clean = studio_run("clean", 0, "PASS Studio inventory restored")
+        if not checks[-1].ok:
+            return checks
+        log.write_text("".join(json.dumps(row) + "\n" for row in clean[:-1]))
+        invoke("studio.missing_cleanup", check[:-1] + ["clean"], 1, "missing inventory")
+        studio_run("leftover", 1, "Studio inventory changed")
+        studio_run("changed", 1, "Studio inventory changed")
+        studio_run("cleanup-error", 1, "BLOCKED Studio cleanup")
+        stale = studio_run("stale", 1, "unresolved Studio resources")
+        checks.append(result("studio.no_relaunch", len(stale) == 1, "pending resources prevent new cases"))
+        for fault in ("crashed", "timeout", "rotated"):
+            events = studio_run(fault, 1, "BLOCKED")
+            restored = (events[-1].get("operation") == "cleanup" and not events[-1].get("blocked")
+                        and not (root / events[0]["run"]).exists() and len(events) == (4 if fault == "rotated" else 3))
+            checks.append(result("studio.restore." + fault, restored, "stopped replay and released test editor"))
+    return checks
+
+
 def check_repo_shareability(skill_dir: Path) -> list[Result]:
     repo_root = skill_dir.parent
     checks: list[Result] = []
@@ -523,7 +700,7 @@ def check_repo_shareability(skill_dir: Path) -> list[Result]:
     ]
     checks.append(result("repo.generated_files.clean", not generated, "no generated install/cache files are present"))
 
-    for script_name in ["bloxed_doctor.py", "eval_bloxed.py"]:
+    for script_name in ["bloxed_doctor.py", "eval_bloxed.py", "playtest.py"]:
         script_path = skill_dir / "scripts" / script_name
         executable = os.access(script_path, os.X_OK)
         checks.append(result(f"repo.script_executable.{script_name}", executable, f"{script_name} is executable"))
@@ -548,6 +725,7 @@ def main() -> int:
     checks.extend(check_icon_asset_guidance(skill_dir, skill_md))
     checks.extend(check_ui_guidance(skill_dir, skill_md))
     checks.extend(check_doctor(skill_dir))
+    checks.extend(check_playtest(skill_dir))
     checks.extend(check_repo_shareability(skill_dir))
 
     failures = [item for item in checks if not item.ok]

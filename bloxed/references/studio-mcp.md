@@ -14,6 +14,16 @@ Use tool discovery if available. Common tool names vary across Studio MCP provid
 
 Confirm the selected Studio session, place/experience, edit or play state, and server/client execution context before mutation. Do not act on whichever connected place happens to answer first. When Studio is unavailable, continue useful file work and leave runtime checks pending.
 
+## Studio session ownership
+
+Apply this to every Studio task, including one-off inspections, builds and sync work.
+
+1. **Inventory before launching.** List connected Studios and, where available, read the local editor and test process list without taking focus. Record a stable window or process identity with start time, place or file, edit/play state and any existing clients. Distinguish editors from MCP helpers, launchers and the Roblox player. A missing connection is not proof a window is gone.
+2. **Reuse one editor for the target.** Reuse the matching idle editor when safe. Leave unrelated places and existing play sessions alone. Do not open an editor per case, persona, retry or reconnect. Serialize launches. After a timeout or lost connection, re-list and wait a bounded time for the original launch before considering another. If its identity is unresolved, stop launching. Use extra server and client windows only for a specific multiplayer case and release them before moving on.
+3. **Record ownership as you go.** Before launching, write the run ID and intended target to a local run log outside synced folders. Record each successful launch handle, stable identity, temporary place, play session and test client as soon as known. Recheck identity after mode or place transitions. A new inventory entry, matching title, PID alone or transient MCP ID cannot establish ownership. Never claim another agent's resources.
+4. **Clean up on success, error, cancellation and timeout.** In a finally block, stop only play you started, release test clients and servers and restore simulation settings. Return a borrowed editor to its initial state. Close disposable places and then gracefully close each editor window you launched solely for the task, unless the user requested it stay open. Closing a place can leave an empty editor. Verify the actual window is gone. Never quit the whole app, kill by name, dismiss a save prompt, save or discard changes just to clean up. If work is unsaved, ownership changed or safe targeted closing is unavailable, leave the window intact and report it.
+5. **Verify and recover.** Re-list windows and play state after cleanup. Compare identities and states with the original inventory and report anything still open, why and the next safe action. Treat unexpected changes as unresolved, never as permission to close them. On resume after a hard interruption, reconcile the last local run record before launching again. Only finish cleanup for an inactive run with positively matched ownership and no subsequent user work. Keep the record until verified.
+
 ## Safety Boundaries
 
 Ask before:
@@ -40,7 +50,7 @@ Use isolated test experiences or verified test adapters for persistent flows; se
 2. Confirm whether scripts are source-controlled or Studio-only.
 3. If source-controlled, edit files and let sync handle Studio.
 4. If Studio-only, make narrowly scoped instance/script edits through MCP.
-5. Run playtest or a minimal Luau probe.
+5. For gameplay, run [playtest.md](playtest.md) with real player inputs and observable checks. Use a standalone probe only for isolated diagnostics.
 6. Read console output and capture screenshots only if needed for the task.
 7. Mirror Studio-only code back to files when the repo expects source control.
 
