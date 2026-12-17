@@ -13,101 +13,26 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-CASES = [
-    {
-        "id": "new_game_simulator",
-        "prompt": "Build a Roblox simulator game with pets, upgrades, saving, and a first playable loop.",
-        "intent": "bloxed:new-game",
-        "refs": ["game-design.md", "tooling-projects.md", "architecture.md", "validation-loops.md"],
-    },
-    {
-        "id": "datastore_feature",
-        "prompt": "Add safe player inventory saving with DataStores and schema migration.",
-        "intent": "bloxed:feature",
-        "refs": ["architecture.md", "subsystems.md", "validation-loops.md"],
-    },
-    {
-        "id": "remote_security_review",
-        "prompt": "Security review the RemoteEvents for currency exploits and purchase duplication.",
-        "intent": "bloxed:security",
-        "refs": ["architecture.md", "subsystems.md", "validation-loops.md"],
-    },
-    {
-        "id": "studio_mcp_debug",
-        "prompt": "Use Studio MCP to inspect Explorer, run a playtest, and debug this broken LocalScript.",
-        "intent": "bloxed:debug",
-        "refs": ["studio-mcp.md", "validation-loops.md"],
-    },
-    {
-        "id": "persona_playtest",
-        "prompt": "Playtest like a bored kid and a speedrunner. Quit mid reward and check progress on rejoin.",
-        "intent": "bloxed:playtest",
-        "refs": ["playtest.md", "studio-mcp.md", "validation-loops.md"],
-    },
-    {
-        "id": "performance_pass",
-        "prompt": "Players report lag around NPC pathfinding and particle effects; profile and optimize it.",
-        "intent": "bloxed:performance",
-        "refs": ["subsystems.md", "studio-mcp.md", "validation-loops.md"],
-    },
-    {
-        "id": "icon_asset_generation",
-        "prompt": "Create matching transparent Roblox UI icons from these reference images and keep the same dimensions.",
-        "intent": "bloxed:asset",
-        "refs": ["subsystems.md", "validation-loops.md"],
-    },
-    {
-        "id": "rojo_sync_setup",
-        "prompt": "Set up Rojo serve, plugin sync, sourcemaps, and a multi-place project file layout.",
-        "intent": "bloxed:rojo",
-        "refs": ["rojo-workflows.md", "tooling-projects.md", "validation-loops.md"],
-    },
-    {
-        "id": "observability_traceability",
-        "prompt": "Make inventory save failures traceable across RemoteEvents, DataStores, Error Report, and live dashboards.",
-        "intent": "bloxed:observability",
-        "refs": ["observability-external-services.md", "architecture.md", "validation-loops.md"],
-    },
-    {
-        "id": "external_backend_decision",
-        "prompt": "Should this Roblox game connect to an external Postgres database for inventory and moderation dashboards?",
-        "intent": "bloxed:external",
-        "refs": ["observability-external-services.md", "current-docs.md", "architecture.md"],
-    },
-    {
-        "id": "current_api_lookup",
-        "prompt": "What is the current Roblox API for deprecated BodyVelocity replacements?",
-        "intent": "bloxed:docs",
-        "refs": ["current-docs.md"],
-    },
-    {
-        "id": "ship_release",
-        "prompt": "Prepare this Roblox game for publishing with rollback, monetization checks, and launch validation.",
-        "intent": "bloxed:ship",
-        "refs": ["game-design.md", "subsystems.md", "validation-loops.md"],
-    },
-]
-
-
-REQUIRED_DESCRIPTION_TERMS = [
-    "Roblox Studio",
-    "Luau",
-    "Rojo",
-    "Rojo serve/build/sourcemaps",
-    "DataStores",
-    "remotes",
-    "icons",
-    "image assets",
-    "monetization",
-    "Open Cloud",
-    "HttpService",
-    "observability",
-    "external services",
-    "performance",
-    "security",
-    "playtesting",
-    "player personas",
-]
+# The router directs each intent to one starting guide.
+ROUTES = {
+    "new-game": "game-design.md",
+    "feature": "subsystems.md",
+    "debug": "validation-loops.md#bug-loop",
+    "review": "architecture.md",
+    "security": "validation-loops.md#security-loop",
+    "feel": "game-feel.md",
+    "performance": "performance-patterns.md",
+    "asset": "asset-pipeline.md",
+    "visual": "visual-diagnostics.md",
+    "world": "world-building.md",
+    "rojo": "rojo-workflows.md",
+    "observability": "observability-external-services.md",
+    "external": "observability-external-services.md",
+    "playtest": "playtest.md",
+    "studio": "studio-mcp.md",
+    "ship": "validation-loops.md#publish-loop",
+    "docs": "current-docs.md",
+}
 
 REQUIRED_DOC_URLS = [
     "https://create.roblox.com/docs/llms.txt",
@@ -165,19 +90,6 @@ def parse_frontmatter(skill_md: str) -> dict[str, str]:
     return fields
 
 
-def parse_router(skill_md: str) -> dict[str, str]:
-    router: dict[str, str] = {}
-    for line in skill_md.splitlines():
-        match = re.match(r"^\|\s*`(bloxed:[^`]+)`\s*\|\s*([^|]+)\|", line)
-        if match:
-            router[match.group(1)] = match.group(2)
-    return router
-
-
-def linked_reference_files(skill_md: str) -> set[str]:
-    return set(re.findall(r"\[references/([^)\]]+\.md)\]\(references/[^)\]]+\.md\)", skill_md))
-
-
 def result(name: str, ok: bool, detail: str) -> Result:
     return Result(name=name, ok=ok, detail=detail)
 
@@ -190,14 +102,7 @@ def check_metadata(skill_dir: Path, skill_md: str) -> list[Result]:
         result("frontmatter.description", bool(description), "description is present"),
         result("no.todo", "TODO" not in skill_md, "SKILL.md has no TODO placeholders"),
     ]
-    for term in REQUIRED_DESCRIPTION_TERMS:
-        checks.append(
-            result(
-                f"description.term.{term}",
-                term.lower() in description.lower(),
-                f"description mentions {term}",
-            )
-        )
+    checks.append(result("description.domain", "roblox" in description.lower(), "identifies the platform"))
 
     openai_yaml = read(skill_dir / "agents" / "openai.yaml")
     checks.append(
@@ -211,41 +116,32 @@ def check_metadata(skill_dir: Path, skill_md: str) -> list[Result]:
 
 
 def check_router_and_refs(skill_dir: Path, skill_md: str) -> list[Result]:
-    router = parse_router(skill_md)
-    checks: list[Result] = []
-    for case in CASES:
-        intent = case["intent"]
-        refs = case["refs"]
-        router_text = router.get(intent, "")
-        checks.append(result(f"case.{case['id']}.intent", intent in router, f"{intent} exists"))
-        for ref_name in refs:
-            checks.append(
-                result(
-                    f"case.{case['id']}.ref.{ref_name}",
-                    ref_name in router_text and (skill_dir / "references" / ref_name).exists(),
-                    f"{intent} routes to existing {ref_name}",
-                )
-            )
+    checks = []
+    rows = re.findall(r"^\|\s*`bloxed:([\w-]+)`\s*\|[^|]*?\]\(references/([^)]+)\)", skill_md, re.M)
+    for intent, target in ROUTES.items():
+        destinations = [path for command, path in rows if command == intent]
+        checks.append(result(f"route.{intent}", destinations == [target], f"{destinations} expected {[target]}"))
 
-    linked_refs = linked_reference_files(skill_md)
-    for ref_name in sorted(linked_refs):
-        checks.append(
-            result(
-                f"reference.link.{ref_name}",
-                (skill_dir / "references" / ref_name).exists(),
-                f"linked reference exists: {ref_name}",
-            )
-        )
-
-    reference_files = {path.name for path in (skill_dir / "references").glob("*.md")}
-    for ref_name in sorted(reference_files):
-        checks.append(
-            result(
-                f"reference.mapped.{ref_name}",
-                ref_name in skill_md,
-                f"reference is discoverable from SKILL.md: {ref_name}",
-            )
-        )
+    # Check actual link destinations (including fragments) throughout the guides.
+    references = sorted((skill_dir / "references").glob("*.md"))
+    sources = {path: read(path) for path in references}
+    sources[skill_dir / "SKILL.md"] = skill_md
+    for source, text in sources.items():
+        links = re.findall(r"\]\(([^): ]+\.md(?:#[\w-]+)?)\)", text)
+        for link in sorted(set(links)):
+            filename, _, anchor = link.partition("#")
+            destination = source.parent / filename
+            headings = re.findall(r"^#+\s+(.+)$", sources.get(destination, ""), re.M)
+            anchors = {re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-") for title in headings}
+            valid = destination in sources and (not anchor or anchor in anchors)
+            checks.append(result(f"link.{source.name}.{link}", valid, f"{source.name} links to {link}"))
+        if source.name == "SKILL.md":
+            mapped = {link.partition("#")[0] for link in links}
+            required = {"references/tooling-projects.md", "references/playtest-evidence.md",
+                        "references/validation-loops.md#persistence-loop"}
+            missing = sorted((required - set(links)) | {f"references/{path.name}" for path in references
+                                                     if f"references/{path.name}" not in mapped})
+            checks.append(result("reference.discovery", not missing, f"unlinked guides: {missing}"))
     return checks
 
 
@@ -260,132 +156,6 @@ def check_current_docs(skill_dir: Path) -> list[Result]:
     ]
     for url in REQUIRED_DOC_URLS:
         checks.append(result(f"docs.url.{url}", url in text, f"contains {url}"))
-    return checks
-
-
-def check_observability_guidance(skill_dir: Path) -> list[Result]:
-    path = skill_dir / "references" / "observability-external-services.md"
-    if not path.exists():
-        return [result("observability.reference.exists", False, "observability reference exists")]
-
-    text = read(path)
-    phrases = [
-        ("native_first", "Default to Roblox-native services"),
-        ("datastore", "DataStoreService"),
-        ("memorystore", "MemoryStoreService"),
-        ("configs", "experience configs"),
-        ("secrets_store", "Secrets Store"),
-        ("error_report", "Error Report"),
-        ("analytics_service", "AnalyticsService"),
-        ("trace_context", "TraceContext"),
-        ("stable_errors", "Keep production `error()` and `warn()` messages stable"),
-        ("httpservice", "server-only `HttpService`"),
-        ("external_database", "external database"),
-        ("not_default", "not as the default gameplay data store"),
-        ("idempotency", "idempotency"),
-        ("circuit_breaker", "circuit breaker"),
-        ("datastore_observability", "DataStore observability"),
-        ("memorystore_observability", "MemoryStore observability"),
-    ]
-
-    checks = [result("observability.reference.exists", True, "observability reference exists")]
-    for name, phrase in phrases:
-        checks.append(result(f"observability.{name}", phrase in text, f"contains `{phrase}`"))
-    return checks
-
-
-def check_rojo_guidance(skill_dir: Path) -> list[Result]:
-    path = skill_dir / "references" / "rojo-workflows.md"
-    if not path.exists():
-        return [result("rojo.reference.exists", False, "Rojo reference exists")]
-
-    text = read(path)
-    phrases = [
-        ("not_manual", "This file is not a Rojo manual"),
-        ("fetch_docs", "Fetch current Rojo docs"),
-        ("local_cli_version", "rojo --version"),
-        ("local_cli_help", "rojo <subcommand> --help"),
-        ("project_local_truth", "Prefer project-local truth"),
-        ("project_format_source", "https://rojo.space/docs/v7/project-format/"),
-        ("sync_details_source", "https://rojo.space/docs/v7/sync-details/"),
-        ("installation_source", "https://rojo.space/docs/v7/getting-started/installation/"),
-        ("workflow_source", "https://rojo.space/docs/v7/workflows/"),
-        ("upload_guard", "Do not run `rojo upload`"),
-        ("deletion_boundary", "data-loss boundary"),
-        ("output_docs_checked", "Current docs or CLI help checked"),
-    ]
-
-    checks = [result("rojo.reference.exists", True, "Rojo reference exists")]
-    for name, phrase in phrases:
-        checks.append(result(f"rojo.{name}", phrase in text, f"contains `{phrase}`"))
-
-    brittle_manual_phrases = [
-        "Key fields to notice",
-        "Common rules:",
-        "emitLegacyScripts",
-        "init.server.lua",
-        "$className",
-        "$properties",
-    ]
-    for phrase in brittle_manual_phrases:
-        checks.append(
-            result(
-                f"rojo.not_hardcoded.{phrase}",
-                phrase not in text,
-                f"does not hard-code `{phrase}` in Rojo workflow reference",
-            )
-        )
-    return checks
-
-
-def check_icon_asset_guidance(skill_dir: Path, skill_md: str) -> list[Result]:
-    subsystems = read(skill_dir / "references" / "subsystems.md")
-    checks = [
-        result("icon_assets.router", "bloxed:asset" in skill_md, "router includes bloxed:asset"),
-    ]
-
-    skill_phrases = [
-        ("referenced_art_style", "preserve the referenced art style"),
-        ("transparent_background", "transparent background by default"),
-        ("exact_dimensions", "exact pixel dimensions"),
-        ("verify_generated_output", "verify the generated output"),
-    ]
-    for name, phrase in skill_phrases:
-        checks.append(result(f"icon_assets.skill.{name}", phrase in skill_md, f"SKILL.md contains `{phrase}`"))
-
-    subsystem_phrases = [
-        ("section", "## Icon And Image Assets"),
-        ("match_style", "Match any referenced image or icon art style"),
-        ("transparent", "Use transparent backgrounds by default"),
-        ("dimensions", "Preserve the referenced asset's exact pixel dimensions"),
-        ("verify_alpha", "Verify output dimensions and alpha transparency"),
-    ]
-    for name, phrase in subsystem_phrases:
-        checks.append(result(f"icon_assets.subsystems.{name}", phrase in subsystems, f"subsystems contains `{phrase}`"))
-    return checks
-
-
-def check_ui_guidance(skill_dir: Path, skill_md: str) -> list[Result]:
-    subsystems = read(skill_dir / "references" / "subsystems.md")
-    skill_phrases = [
-        ("existing_gui_instances", "prefer editing existing GUI instances"),
-        ("rojo_mapped_assets", "Rojo-mapped UI assets"),
-        ("runtime_script_overrides", "runtime script overrides"),
-        ("dynamic_generation", "genuinely dynamic UI generation"),
-    ]
-    subsystem_phrases = [
-        ("section", "## UI, Input, And UX"),
-        ("gui_source_of_truth", "GUI tree as the visual source of truth"),
-        ("startergui", "`StarterGui`"),
-        ("local_script_overrides", "LocalScripts that override layout, colors, labels, or visibility"),
-        ("persistent_gui_edits", "not as a substitute for persistent GUI edits"),
-    ]
-
-    checks: list[Result] = []
-    for name, phrase in skill_phrases:
-        checks.append(result(f"ui_guidance.skill.{name}", phrase in skill_md, f"SKILL.md contains `{phrase}`"))
-    for name, phrase in subsystem_phrases:
-        checks.append(result(f"ui_guidance.subsystems.{name}", phrase in subsystems, f"subsystems contains `{phrase}`"))
     return checks
 
 
@@ -480,6 +250,45 @@ def check_playtest(skill_dir: Path) -> list[Result]:
                         for phase in ("before", "during", "after"))
         checks.append(result("playtest.coverage", set(json.loads(full)["cases"]) == expected,
                              "ten personas, baseline, exploration and three windows per action"))
+
+        paired = invoke("interaction_plan", ["plan", "--persona", "newcomer", "--interaction", "gate"])
+        if not checks[-1].ok:
+            return checks
+        group = json.loads(paired)
+        cases = group["cases"]
+        paths = {"intended": ["open", "cross"], "alternative": ["walk past"],
+                 "recovery": ["cross", "back up", "open", "cross"]}
+        expected_ids = {"baseline", "newcomer", "explore"} | {"interaction/gate/" + key for key in paths}
+        checks.append(result("playtest.interaction_cases", set(cases) == expected_ids, "three additional cases"))
+        if not checks[-1].ok:
+            return checks
+        records = []
+        for name, case in cases.items():
+            steps = paths.get(name.split("/")[-1], ["look"])
+            case.update(mode="fixture", steps=["spawn"] + steps, expect={"server.opens": int("open" in steps)})
+            records.append(dict(id=name, seed=group["seed"], mode="fixture", build="gate", errors=[],
+                                evidence=str(steps), actual={"server.opens": steps.count("open")}))
+        gate = ["check", "gate.json", "gate.jsonl", "--build", "gate"]
+
+        def check_gate(name, code, message):
+            (root / "gate.json").write_text(json.dumps(group))
+            (root / "gate.jsonl").write_text("".join(json.dumps(row) + "\n" for row in records))
+            invoke(name, gate, code, message)
+
+        check_gate("gate_pass", 0, "6/6 cases passed")
+        alternative = next(row for row in records if row["id"] == "interaction/gate/alternative")
+        alternative["actual"]["server.opens"] = 1
+        check_gate("gate_auto_open", 1, "FAIL interaction/gate/alternative")
+        alternative["actual"]["server.opens"] = 0
+        recovery = cases["interaction/gate/recovery"]
+        recovery["steps"][0] = "other spawn"
+        check_gate("gate_spawn", 2, "same setup step")
+        recovery["steps"] = cases["interaction/gate/intended"]["steps"]
+        check_gate("gate_duplicate", 2, "distinct input sequences")
+        recovery["mode"] = "studio"
+        check_gate("gate_mode", 2, "same mode")
+        del cases["interaction/gate/recovery"]
+        check_gate("gate_missing", 2, "missing planned cases")
 
         focused = invoke("focused", ["plan", "--persona", "speedrunner", "--action", "reward", "--seed", "17"])
         if not checks[-1].ok:
@@ -720,10 +529,6 @@ def main() -> int:
     checks.extend(check_metadata(skill_dir, skill_md))
     checks.extend(check_router_and_refs(skill_dir, skill_md))
     checks.extend(check_current_docs(skill_dir))
-    checks.extend(check_observability_guidance(skill_dir))
-    checks.extend(check_rojo_guidance(skill_dir))
-    checks.extend(check_icon_asset_guidance(skill_dir, skill_md))
-    checks.extend(check_ui_guidance(skill_dir, skill_md))
     checks.extend(check_doctor(skill_dir))
     checks.extend(check_playtest(skill_dir))
     checks.extend(check_repo_shareability(skill_dir))

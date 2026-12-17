@@ -1,6 +1,12 @@
 # Asset Production And Integration
 
-Use for asset inventories, image/audio/model imports, upload handoffs, broken asset IDs, and Creator Store/Toolbox content. For visual image requirements, also use the icon/image guidance in `subsystems.md`; for maps and geometry, use `world-building.md`.
+## Icons and reference matching
+
+Match the requested style and preserve the reference's exact pixel dimensions unless the user specifies another size. Default to transparent backgrounds for icons and UI sprites. Check the exported dimensions, alpha and readability at display size.
+
+For original work guided by a reference, start from the closest approved asset when available. Compare framing, proportions, silhouette, distinctive features and materials side by side at player size. Measure a difference when it clarifies the defect. Choose the next adjustment from the visible mismatch and the brief. Keep third party study captures local. Never copy, trace or ship them.
+
+For playable models use the [five views](visual-diagnostics.md#five-views), reserving an independent angle when available. After replacing a [greybox](world-building.md), replay the [affected interaction](playtest-evidence.md). Judge appearance and traversal separately.
 
 ## Inventory And Provenance
 
@@ -11,6 +17,8 @@ Use the project's existing manifest, registry, or config rather than creating a 
 - Reference style and delivery constraints: dimensions/alpha for images, scale/pivot for models, duration/loop points for audio.
 - Destination creator and experience, returned Roblox IDs with their types, and where the runtime references them.
 - Upload/moderation/permission state, load-check result, and unresolved work.
+
+For paid generation, record the visible defect or missing asset, the authorized budget, quoted and actual cost when available, request ID, input version and keep or reject decision per attempt. Check an unresolved request before retrying to avoid duplicate charges. Test one result in context before scaling up.
 
 Preserve editable originals. Reference IDs through the existing registry when available; do not scatter new literals across gameplay code. Distinguish an uploaded image from a Decal containing it, and distinguish asset, pass, product, place, and universe IDs. Do not replace working IDs with guessed values.
 

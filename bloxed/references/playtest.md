@@ -9,6 +9,8 @@ Use this loop for gameplay changes, bug hunts and release verification. The agen
 3. Define expected outcomes from the game rules **before** playing. Use a reproducible starting profile, seed where controllable, player count and device. Record the actual input sequence even when the engine cannot be seeded. Start through the real bootstrap. Use player controls to reach the goal, observe UI and server state independently, and collect new console errors. A probe can observe a playthrough. Calling a reward function alone cannot verify the player journey.
 4. Run the baseline, then reset the fixture for each variation. Keep playing independent cases after a failure. If a session becomes unsafe or its state is unknown, isolate or reset it first. Never replace available play with a checklist. In file-only mode run available project tests, keep Studio cases pending and give precise reproduction steps.
 
+For a player choice, add [paired interaction cases](playtest-evidence.md) to this suite. Keep the persona and disconnect coverage for the affected journey.
+
 ## Play by behavior
 
 Use the IDs below. Record what happened and what the player could see. Describe observed behavior without predicting how real children will play or estimating retention.

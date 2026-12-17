@@ -40,13 +40,7 @@ Use for HUDs, menus, onboarding, shop UI, inventory, mobile controls, controller
 
 ## Icon And Image Assets
 
-Use for icons, thumbnails, badges, UI sprites, generated game imagery, and imported image assets.
-
-- Match any referenced image or icon art style before changing rendering detail, palette, outline weight, lighting, or perspective.
-- Use transparent backgrounds by default for icons and UI sprites.
-- Preserve the referenced asset's exact pixel dimensions when a reference is provided, unless the user names a different target size.
-- Verify output dimensions and alpha transparency with local image tools when possible before handing off assets.
-- For inventories, uploads, permission/moderation state, and actual load checks, use `asset-pipeline.md`.
+See [icons and reference matching](asset-pipeline.md#icons-and-reference-matching) for dimensions, transparency, style and export checks.
 
 ## Models, Terrain, And Maps
 

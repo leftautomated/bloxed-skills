@@ -81,6 +81,8 @@ npx skills add leftautomated/bloxed-skills --skill bloxed -g -a codex -y
 - Game feel, input buffering, camera/combat feedback, frame budgets, pooling, spatial queries, and time slicing
 - Monetization, security, performance, publishing, liveops, and validation loops
 
+For a 3D asset or route that looks wrong, ask for `bloxed:visual`. The [visual guide](bloxed/references/visual-diagnostics.md) compares five player views and maps symptoms to small tests.
+
 ## Playtesting
 
 Ask for `bloxed:playtest` or describe the behavior you want tested.
@@ -90,6 +92,8 @@ Use $bloxed to playtest the game as all applicable personas. Quit during critica
 ```
 
 For a smaller change, the skill targets the affected journey. It records failed, blocked and untested cases separately. The agent uses available Studio tools for actual play. The [playtest guide](bloxed/references/playtest.md) covers ten personas, timing checks and replay. The bundled Python helper generates plans, checks observations and can run a project-supplied driver. It does not include a Roblox runtime.
+
+For a player choice, add `--interaction gate` to the helper's `plan` command. The [interaction guide](bloxed/references/playtest-evidence.md) shows how to compare taking the action, passing it by and recovering after a mistake.
 
 The [Studio cleanup workflow](bloxed/references/studio-mcp.md#studio-session-ownership) reuses an editor across cases and preserves existing sessions. Studio drivers must support inventory and targeted cleanup. The runner checks the before and after inventories and rejects unresolved cleanup. It never kills Studio processes itself.
 
@@ -108,11 +112,13 @@ bloxed/
 │   ├── observability-external-services.md
 │   ├── performance-patterns.md
 │   ├── playtest.md
+│   ├── playtest-evidence.md
 │   ├── rojo-workflows.md
 │   ├── studio-mcp.md
 │   ├── subsystems.md
 │   ├── tooling-projects.md
 │   ├── validation-loops.md
+│   ├── visual-diagnostics.md
 │   └── world-building.md
 └── scripts/
     ├── bloxed_doctor.py
@@ -141,6 +147,14 @@ python3 ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py bloxed
 ```
 
 The GitHub Actions workflow in `.github/workflows/ci.yml` runs the portable share-readiness checks for pull requests and pushes.
+
+## Compare skill revisions
+
+The [gate exercise](tests/gate/request.md) tests a small Luau fix, safe Studio follow up and a visual diagnosis. The starting module intentionally accepts invalid inputs and can double charge. Keep this fixture outside published games.
+
+Give each fresh session only a temporary copy of [the exercise folder](tests/gate) and the same Lune version. Use the same model and task with no skill, the previous skill and the candidate. Keep the [independent checker](tests/check-gate.luau) outside the session until it finishes. Place the returned folder under `gate/` beside the checker in a temporary directory and run `lune run check-gate.luau` there. The starting code passes 25 of 36 cases. Also run the returned tests against both the repair and the original fault.
+
+Compare the handoffs for verified isolation before autosave, a concrete double tap check, a return view at player speed and a reversible layout experiment. Record unnecessary interruptions and actual context usage when available. This exercise evaluates advice about the scene. It cannot establish rendered quality or Studio behavior.
 
 ## Usage
 

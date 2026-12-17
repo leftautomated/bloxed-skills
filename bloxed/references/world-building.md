@@ -15,7 +15,7 @@ Use for terrain, structures, props, procedural construction, generated models, s
 - Reuse reviewed project assets first. For Creator Store/Toolbox intake and uploads, load `asset-pipeline.md`.
 - Keep reusable templates in the project's asset containers and place only active instances in `Workspace`. Preserve source models and generation parameters so revisions remain reproducible.
 
-Inspect generated/imported geometry from several angles. Check silhouette, materials, avatar scale, pivot/orientation, and moving-part structure before repeating it across a map.
+Use the [five views](visual-diagnostics.md#five-views) for playable models and routes. Inspect generated/imported geometry from several angles. Check silhouette, materials, avatar scale, pivot/orientation, and moving-part structure before repeating it across a map.
 
 ## Incremental Construction
 

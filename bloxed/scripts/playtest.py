@@ -15,6 +15,7 @@ from pathlib import Path
 PERSONAS = ("kid", "bored", "hacker", "speedrunner", "completionist",
             "afk", "rage-quitter", "newcomer", "laggy", "griefer")
 SPECIAL_MODES = {"hacker": "fixture", "griefer": "multiplayer"}
+BRANCHES = ("intended", "alternative", "recovery")
 PHASES = ("before", "during", "after")
 MODES = ("studio", "multiplayer", "fixture")
 
@@ -40,14 +41,17 @@ def decode(text):
     return obj
 
 
-def template(personas, actions):
+def template(personas, actions, interactions):
     require(isinstance(personas, list) and personas and all(p in PERSONAS for p in personas),
             "choose at least one known persona")
     require(isinstance(actions, list) and all(nonempty(a) for a in actions), "invalid actions")
     require(len(set(personas)) == len(personas) and len(set(actions)) == len(actions),
             "duplicate persona or action")
+    require(isinstance(interactions, list) and all(nonempty(i) for i in interactions), "invalid interactions")
+    require(len(set(interactions)) == len(interactions), "duplicate interaction")
     ids = ["baseline", *personas, "explore"]
     ids.extend(f"quit/{action}/{phase}" for action in actions for phase in PHASES)
+    ids.extend(f"interaction/{item}/{branch}" for item in interactions for branch in BRANCHES)
     cases = {}
     for name in ids:
         expect = {}
@@ -60,7 +64,8 @@ def template(personas, actions):
 def validate(plan):
     require(type(plan.get("seed")) is int, "expected integer seed")
     cases = plan.get("cases")
-    required = template(plan.get("personas"), plan.get("actions"))
+    interactions = plan.get("interactions", [])
+    required = template(plan.get("personas"), plan.get("actions"), interactions)
     require(isinstance(cases, dict), "missing cases")
     missing = required.keys() - cases.keys()
     require(not missing, f"missing planned cases: {sorted(missing)}")
@@ -87,6 +92,13 @@ def validate(plan):
             for prefix in ("server.loaded.", "server.retry.", "client."):
                 require(any(k.startswith(prefix) and nonempty(k[len(prefix):]) for k in expect),
                         f"{name}: add a {prefix} recovery assertion")
+
+    for item in interactions:
+        group = [cases[f"interaction/{item}/{branch}"] for branch in BRANCHES]
+        require(len({case["mode"] for case in group}) == 1, f"{item}: use the same mode")
+        require(len({case["steps"][0] for case in group}) == 1, f"{item}: use the same setup step")
+        paths = {tuple(case["steps"][1:]) for case in group}
+        require(() not in paths and len(paths) == len(group), f"{item}: supply distinct input sequences")
 
 
 def equal(actual, expected):
@@ -261,6 +273,7 @@ def main():
     generate = commands.add_parser("plan", help="print a suite to complete before playing")
     generate.add_argument("--persona", choices=PERSONAS, action="append", help="repeat to narrow coverage")
     generate.add_argument("--action", action="append", default=[], help="repeat for each critical action")
+    generate.add_argument("--interaction", action="append", default=[], help="compare intended, alternative and recovery paths")
     generate.add_argument("--seed", type=int, default=1)
     for command in ("check", "run"):
         sub = commands.add_parser(command)
@@ -274,8 +287,11 @@ def main():
     try:
         if args.command == "plan":
             personas = args.persona or list(PERSONAS)
-            print(json.dumps(dict(seed=args.seed, personas=personas, actions=args.action,
-                                  cases=template(personas, args.action)), indent=2))
+            plan = dict(seed=args.seed, personas=personas, actions=args.action,
+                        cases=template(personas, args.action, args.interaction))
+            if args.interaction:
+                plan["interactions"] = args.interaction
+            print(json.dumps(plan, indent=2))
             return 0
         require(nonempty(args.build), "supply a build identifier")
         plan = decode(args.plan.read_text(encoding="utf-8"))
