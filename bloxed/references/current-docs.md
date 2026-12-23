@@ -23,6 +23,7 @@ Start from the live agent index:
 - Error Report: https://create.roblox.com/docs/en-us/production/analytics/error-report
 - Experience configs: https://create.roblox.com/docs/en-us/production/configs
 - Asset privacy and permissions: https://create.roblox.com/docs/projects/assets/privacy
+- Audio objects: https://create.roblox.com/docs/audio/objects
 - Third-party asset security: https://create.roblox.com/docs/scripting/security/third-party-vulnerabilities
 - Content loading: https://create.roblox.com/docs/reference/engine/classes/ContentProvider
 - Studio testing modes: https://create.roblox.com/docs/studio/testing-modes
@@ -53,6 +54,7 @@ Verify these against current docs before using or replacing them:
 - Legacy BodyMover classes: prefer constraint-based movers such as `AlignPosition`, `AlignOrientation`, `LinearVelocity`, `AngularVelocity`, and `VectorForce` where appropriate.
 - Animation loading: prefer `Animator:LoadAnimation` over deprecated humanoid loading patterns.
 - Chat: prefer modern `TextChatService` behavior when implementing chat-facing systems.
+- Audio: prefer `AudioPlayer`, `Wire` and related audio objects over `Sound`, `SoundGroup` and `SoundEffect` for new work.
 - Runtime vs REST: never call Open Cloud as if it were an in-experience service.
 
 ## Third-party Tool Sources

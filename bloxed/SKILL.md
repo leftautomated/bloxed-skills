@@ -1,6 +1,6 @@
 ---
 name: bloxed
-description: Build, debug, review, playtest and ship Roblox experiences. Use for Luau, Roblox Studio and MCP, Rojo, gameplay, DataStores, remotes, UI, assets, environments, performance and live operations.
+description: Build, debug, review, playtest and ship Roblox experiences. Use for Luau, Roblox Studio and MCP, Rojo, gameplay, DataStores, remotes, UI, assets, sound design, environments, performance and live operations.
 ---
 
 # Bloxed
@@ -21,6 +21,7 @@ Match the request even without a command. Read only the relevant section. Follow
 | `bloxed:feel` | [Movement, combat and camera feedback](references/game-feel.md) |
 | `bloxed:performance` | [Profiling and frame budgets](references/performance-patterns.md) |
 | `bloxed:asset` | [Icons, reference matching, imports and ownership](references/asset-pipeline.md) |
+| `bloxed:sound` | [Sound effects, ambience, mixing and silent or late audio](references/sound-design.md) |
 | `bloxed:visual` | [Diagnose scale, lighting, contact and motion](references/visual-diagnostics.md) |
 | `bloxed:world` | [Models, greyboxes and traversal](references/world-building.md) |
 | `bloxed:rojo` | [Sync, builds and sourcemaps](references/rojo-workflows.md) |

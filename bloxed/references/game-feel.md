@@ -27,7 +27,7 @@ Use for movement responsiveness, jump forgiveness, combat contact, camera behavi
 
 - For a custom follow camera, choose deadzone, look-ahead, damping, and obstruction behavior to fit the genre. Compose feedback relative to a stable base pose in a known update order, and clean up bindings on controller replacement or respawn.
 - Drive shake with a capped intensity that decays over time and coherent noise. Do not accumulate offsets into the base camera or unintentionally change the aim ray. Provide reduced-motion or shake-strength controls.
-- Coordinate animation, audio, particles, and optional visual squash/stretch around the same event. Keep cosmetic deformation separate from authoritative collision and rig dimensions; use BillboardGui for world-space labels when appropriate.
+- Coordinate animation, [audio](sound-design.md), particles, and optional visual squash/stretch around the same event. Keep cosmetic deformation separate from authoritative collision and rig dimensions; use BillboardGui for world-space labels when appropriate.
 - Distinguish cosmetic hit stop from a gameplay stun. A local animation pause must not freeze the whole simulation, alter unrelated timers, or grant invulnerability. If stopping movement affects combat, the server owns its duration and rules; input, UI, and unrelated actors should remain responsive.
 
 ## Verification

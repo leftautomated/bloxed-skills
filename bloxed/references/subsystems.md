@@ -55,7 +55,7 @@ Use for character animation, emotes, marker events, TweenService, particles, bea
 - Use TweenService for UI and property animation; avoid busy loops.
 - Pool repeated VFX containers when measured churn warrants it; prefer native emitters for individual particles. See `performance-patterns.md` for capacity, reset, and lifetime handling.
 - Preload supported critical content selectively; inspect per-asset results and test actual playback/rendering. See `asset-pipeline.md` for limitations and load verification.
-- Verify current audio APIs before choosing between newer graph-style audio and legacy Sound/SoundGroup patterns.
+- For cue design, mixing, current audio objects and silent or late sounds, use [sound design](sound-design.md).
 
 ## Movement, Combat, And Cameras
 

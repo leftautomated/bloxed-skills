@@ -23,6 +23,7 @@ ROUTES = {
     "feel": "game-feel.md",
     "performance": "performance-patterns.md",
     "asset": "asset-pipeline.md",
+    "sound": "sound-design.md",
     "visual": "visual-diagnostics.md",
     "world": "world-building.md",
     "rojo": "rojo-workflows.md",

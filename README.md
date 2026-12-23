@@ -83,6 +83,8 @@ npx skills add leftautomated/bloxed-skills --skill bloxed -g -a codex -y
 
 For a 3D asset or route that looks wrong, ask for `bloxed:visual`. The [visual guide](bloxed/references/visual-diagnostics.md) compares five player views and maps symptoms to small tests.
 
+For sound effects, ambience, mixing or audio that plays late or not at all, ask for `bloxed:sound`. The [sound guide](bloxed/references/sound-design.md) covers cue sheets, takes, measurements, levels and Roblox audio wiring.
+
 ## Playtesting
 
 Ask for `bloxed:playtest` or describe the behavior you want tested.
@@ -114,6 +116,7 @@ bloxed/
 │   ├── playtest.md
 │   ├── playtest-evidence.md
 │   ├── rojo-workflows.md
+│   ├── sound-design.md
 │   ├── studio-mcp.md
 │   ├── subsystems.md
 │   ├── tooling-projects.md
