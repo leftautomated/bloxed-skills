@@ -27,7 +27,7 @@ For a generated model, keep one permitted view out of the generation inputs when
 | Character slides or floats | Check the plain rig and dressed rig at equal speed. Track one planted foot relative to its support. Test start, reversal, step and stop. | Drift during stance and the frame it starts |
 | Grip or vehicle breaks contact | Compare attachment and moving support in the same frame. Interrupt before and after contact. Disable decorative sway once. | Gap at the hand or wheel and control after release |
 | Surface reads as plastic | Compare wet and dry samples under the same light. Change one material property or the reflected surroundings. | Highlight movement at grazing angles on target graphics settings |
-| Transition sounds empty | Mute the score, cross the boundary both ways, stop, then repeat. Isolate the emitter and room ambience. | Where sound changes, duplicate triggers, tails and whether the cue also reads muted |
+| Transition [sounds empty](sound-design.md) | Mute the score, cross the boundary both ways, stop, then repeat. Isolate the emitter and room ambience. | Where sound changes, duplicate triggers, tails and whether the cue also reads muted |
 | Turn hitches | Separate cold entry from repeated runs. Profile the same turn with one suspect group disabled in a test copy. | Device, scene, median and p95 frame time, worst hitch and corresponding frame |
 
 For a moving surface, track a recognizable mark in the part’s local coordinates through a turn. Check that the part actually moved and the mark stayed visible. A stationary test or an occluded mark cannot establish that a texture, grip or attached prop stayed in place.

@@ -12,7 +12,7 @@ Test the affected part of spawn, onboarding, first reward, next goal and transit
 
 ## Security Loop
 
-Review [remote contracts](architecture.md#remote-contracts), rate limits, admin access, inventory and economy authority, receipt deduplication, session locks, teleport handoffs and server secrets. Inspect [third party dependencies](asset-pipeline.md#third-party-model-intake) before execution. Report each issue with file and line, impact, repair and verification.
+Review [remote contracts](architecture.md#remote-contracts), rate limits, admin access, inventory and economy authority, receipt deduplication, session locks, teleport handoffs, server secrets and [player-written text](subsystems.md#player-written-text). Inspect [third party dependencies](asset-pipeline.md#third-party-model-intake) before execution. Report each issue with file and line, impact, repair and verification.
 
 ## Persistence Loop
 
@@ -47,6 +47,7 @@ Before shipping:
 - Purchases tested with current Roblox test procedures.
 - Required assets checked for moderation/permissions and actual load in the target experience; see `asset-pipeline.md`.
 - New-player journey, supported devices, and relevant traversal/streaming checks completed or explicitly pending.
+- [Player-written text](subsystems.md#player-written-text) is filtered and rate limited on the server.
 - Rollback path exists.
 - Feature flags or kill switches exist for risky live systems.
 - Error Report, Analytics, DataStore observability, and MemoryStore observability checks are assigned for post-release monitoring.

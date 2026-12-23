@@ -5,7 +5,7 @@ description: Build, debug, review, playtest and ship Roblox experiences. Use for
 
 # Bloxed
 
-Follow the project's instructions and source mappings. Before changing Roblox code, run `python3 <skill-dir>/scripts/bloxed_doctor.py <project-root>` for project and tool detection. Verify unfamiliar APIs, limits, deprecations and policies in current Roblox Creator Hub docs.
+Follow the project's instructions and source mappings. Before changing Roblox code, run `python3 <skill-dir>/scripts/bloxed_doctor.py <project-root>` for project and tool detection. Before writing code that touches engine APIs, fetch Roblox's [best practices list](https://create.roblox.com/docs/best-practices.json) and follow the `guidance` of each feature that applies. It names the current systems and what they replace, and it is newer than your training. Verify limits, deprecations and policies in current Creator Hub docs.
 
 ## Choose a starting point
 
@@ -37,6 +37,7 @@ For project setup see [tooling](references/tooling-projects.md). For interactive
 ## Boundaries
 
 - Clients express intent. Servers validate and own consequential state, rewards, inventory and purchases. Prefer Roblox services and keep secrets on the server.
+- Filter text players write on the server and [limit how often they can change it](references/subsystems.md#player-written-text) before anyone else sees it.
 - Before Studio work, follow the session ownership guide. Verify the target, preserve existing sessions and unsaved work, clean up only your own sessions and verify cleanup.
 - Verify [test isolation](references/validation-loops.md#persistence-loop) before persistence or purchase tests. Never publish or overwrite a place without explicit approval.
 - For gameplay changes, play the affected journey and replay regressions. Run applicable full coverage for release. Report what passed, failed or remains untested. Keep simulated checks distinct from Studio evidence. Preserve review-only scope.

@@ -12,6 +12,8 @@ Before using Studio, determine the current mode:
 
 Use tool discovery if available. Common tool names vary across Studio MCP providers, so inspect the active tool list instead of assuming one exact server.
 
+When Studio is connected, look for the server's own best practice and skill tools, such as `get_best_practices` and `list_roblox_skills`. Load the skills that fit the task before planning. Otherwise use the public [best practices list](https://create.roblox.com/docs/best-practices.json). The session, approval and isolation rules here still apply when a Roblox skill is silent on them.
+
 Confirm the selected Studio session, place/experience, edit or play state, and server/client execution context before mutation. Do not act on whichever connected place happens to answer first. When Studio is unavailable, continue useful file work and leave runtime checks pending.
 
 ## Studio session ownership

@@ -24,7 +24,7 @@ Preserve editable originals. Reference IDs through the existing registry when av
 
 ## Upload And Load Checks
 
-1. Inspect the local output before upload: image dimensions/alpha and small-size legibility, model scale/materials, or audio playback/loop seams as applicable. Fetch current requirements for the actual Roblox destination instead of reusing a fixed size table.
+1. Inspect the local output before upload: image dimensions/alpha and small-size legibility, model scale/materials, or [audio](sound-design.md) playback/loop seams as applicable. Fetch current requirements for the actual Roblox destination instead of reusing a fixed size table.
 2. Resolve the target creator and experience from project configuration and task scope. Use available connected upload tools or documented Open Cloud routes; use Creator Hub when the required operation is unavailable there. Reuse configured authentication without exposing credentials in files or logs.
 3. Record returned IDs and pending moderation separately from verified availability. Check the asset type's current permission rules for the target experience; loading in the creator's account alone is insufficient evidence.
 4. Test in the consuming context: an actual image surface, mesh/material, animation rig, or audio emitter. For content supported by `ContentProvider:PreloadAsync`, inspect each callback's final `AssetFetchStatus`; a successful protected call does not mean every asset loaded. Unsupported content needs its own runtime check.

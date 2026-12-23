@@ -8,6 +8,8 @@ Use this reference for code organization, runtime boundaries, remotes, state, pe
 - Client: input, camera, local UI, prediction, local-only VFX/audio, animation presentation, and optimistic display that can be corrected by the server.
 - Shared: constants, type definitions, pure helpers, remote names/contracts, client-safe config.
 
+For competitive movement and physics, see [Server Authority](subsystems.md#networking-and-multiplayer) before writing your own checks.
+
 Do not trust any client-sent value. Treat every remote payload as attacker-controlled.
 
 ## Service Placement
@@ -49,15 +51,7 @@ RemoteFunctions can hang the caller; prefer RemoteEvents plus server acknowledge
 
 ## Traceability
 
-Complex flows should carry a small server-owned context table through modules so debugging has enough context without trusting the client:
-
-- Stable operation name.
-- Server-generated trace or correlation ID.
-- `game.JobId`, place/version when available, and retry attempt.
-- Player user ID only where needed and never in public error messages.
-- Downstream dependency name: DataStore, MemoryStore, Marketplace, Teleport, HttpService, Open Cloud, or backend endpoint.
-
-Keep production error and warning messages stable for Roblox Error Report grouping. Put high-cardinality details in server-only telemetry, backend logs, or gated debug output instead of embedding them in `warn()` or `error()` messages.
+Carry a small server-owned context table through flows that cross remotes, persistence, purchases, teleport or HTTP. See [observable-by-default contracts](observability-external-services.md#observable-by-default-contracts) for its fields and [error report discipline](observability-external-services.md#error-report-discipline) for stable messages. Never put a player's user ID in a public error message.
 
 ## Persistence
 
@@ -67,7 +61,7 @@ Keep production error and warning messages stable for Roblox Error Report groupi
 - Track session ownership for player profiles.
 - Autosave on an interval, save on leave, and release locks reliably.
 - Design schema migrations and defaults before live launch.
-- Keep DataStore keys stable and documented.
+- Keep DataStore keys stable and documented. In a new store, key player data as a fixed prefix plus the numeric user ID, such as `User_123`, so [deletion requests](https://create.roblox.com/docs/cloud-services/data-stores/right-to-be-forgotten.md) can be automated. Do not rename keys in a live game without a migration, or players lose their saves.
 
 Fetch current DataStore docs for quotas, budgets, versioning, metadata, and Open Cloud data operations.
 
@@ -105,4 +99,4 @@ Add server-side type checks, range checks, ownership checks, cooldowns, spatial 
 - Keep user-facing failure states recoverable.
 - Add idempotency for purchases and one-time rewards.
 - Prefer config-driven live values for balance, but keep server validation in code.
-- For external HTTP/backends, add timeouts, retries with backoff, circuit breakers, and degraded modes that do not break unrelated gameplay.
+- For external HTTP/backends, follow the [external backend pattern](observability-external-services.md#external-backend-pattern).

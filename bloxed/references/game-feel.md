@@ -14,6 +14,7 @@ Use for movement responsiveness, jump forgiveness, combat contact, camera behavi
 - Coyote time accepts a jump briefly after leaving valid ground; input buffering remembers an early press until jumping becomes allowed. Keep these windows independent, tunable, and tied to the current controller's grounded/action state.
 - Consume a buffered press and any applicable grace opportunity when a jump succeeds. Prevent stale grounded state from immediately rearming the grace window after takeoff; holding a button must not create extra jumps accidentally.
 - Clear pending input on death, respawn, controller teardown, and transitions that invalidate the action. Decide explicitly which buffers survive landing, stun, recovery, or a rejected request.
+- Read gameplay input through [input actions](subsystems.md#ui-input-and-ux). When `Workspace.AuthorityMode` is `Server`, keep buffers, grace windows and movement state inside the shared `BindToSimulation` callback. Store state in attributes and time it with `time()`, which rewinds during resimulation. Play effects from render callbacks so a replay does not repeat them.
 - Preserve existing acceleration, braking, air control, and movement abilities unless the task calls for changing them. Validate consequential movement/state transitions on the server while keeping local input feedback responsive.
 
 ## Combat Contact And Fast Objects
@@ -36,6 +37,6 @@ Compare the affected mechanic at low and high frame rates and through a long-fra
 
 ## Current Sources
 
-- [RunService](https://create.roblox.com/docs/reference/engine/classes/RunService) and [task scheduler](https://create.roblox.com/docs/performance-optimization/microprofiler/task-scheduler): timing, update phases, and render ordering.
-- [WorldRoot](https://create.roblox.com/docs/reference/engine/classes/WorldRoot) and [raycasting](https://create.roblox.com/docs/workspace/raycasting): spatial query semantics and filtering.
-- [CFrame](https://create.roblox.com/docs/reference/engine/datatypes/CFrame) and [BillboardGui](https://create.roblox.com/docs/reference/engine/classes/BillboardGui): native orientation and world-space UI.
+- [RunService](https://create.roblox.com/docs/reference/engine/classes/RunService.md) and [task scheduler](https://create.roblox.com/docs/performance-optimization/microprofiler/task-scheduler): timing, update phases, and render ordering.
+- [WorldRoot](https://create.roblox.com/docs/reference/engine/classes/WorldRoot.md) and [raycasting](https://create.roblox.com/docs/workspace/raycasting): spatial query semantics and filtering.
+- [CFrame](https://create.roblox.com/docs/reference/engine/datatypes/CFrame.md) and [BillboardGui](https://create.roblox.com/docs/reference/engine/classes/BillboardGui): native orientation and world-space UI.

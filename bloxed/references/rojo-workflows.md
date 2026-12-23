@@ -1,6 +1,6 @@
 # Rojo Workflows
 
-Use this reference when a task mentions Rojo, `default.project.json`, `*.project.json`, Studio sync, `rojo serve`, `rojo build`, `rojo sourcemap`, Rojo plugin setup, Aftman/Rokit tool execution, or multi-place Roblox repos.
+Use this reference when a task mentions Rojo, `default.project.json`, `*.project.json`, Studio sync, `rojo serve`, `rojo build`, `rojo sourcemap`, Rojo plugin setup, pinned toolchain execution, or multi-place Roblox repos.
 
 This file is not a Rojo manual. It is a lookup protocol and safety checklist. Fetch current Rojo docs and inspect the pinned local CLI before making exact claims about project fields, file-to-instance mapping, command flags, plugin behavior, or sync limitations.
 
@@ -15,7 +15,7 @@ Use the relevant source at task time:
 - Recommended workflows: https://rojo.space/docs/v7/workflows/
 - Local CLI: `rojo --version`, `rojo --help`, and `rojo <subcommand> --help`
 
-Prefer project-local truth over global assumptions: package scripts, `aftman.toml`, `rokit.toml`, `foreman.toml`, lockfiles, and the Rojo version available on `PATH`.
+Prefer project-local truth over global assumptions: package scripts, `rokit.toml`, `aftman.toml`, `foreman.toml`, lockfiles, and the Rojo version available on `PATH`.
 
 ## Lookup Router
 

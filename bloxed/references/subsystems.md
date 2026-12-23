@@ -24,6 +24,8 @@ Use for RemoteEvents, RemoteFunctions, BindableEvents, replication, party system
 - Validate payload type, ownership, cooldown, spatial plausibility, and state transition.
 - Prefer small, explicit remote contracts over generic "do action" remotes.
 - Use attributes, CollectionService tags, and replicated value objects only where they fit the data's replication model.
+- For new competitive movement, combat, racing or physics, evaluate Roblox's [Server Authority](https://create.roblox.com/docs/projects/server-authority.md) before building speed or teleport checks. The server simulates, clients predict and roll back. It changes how gameplay code is written: shared modules bound with `RunService:BindToSimulation`, state in attributes, input through `InputAction`. Decide before writing the controller. The user sets `Workspace.AuthorityMode` in Studio.
+- Server Authority covers simulated movement and physics. Remotes for purchases, inventory and trades still need the validation above.
 - For high-frequency effects, replicate intent or seed data and let clients render locally.
 
 ## UI, Input, And UX
@@ -35,8 +37,21 @@ Use for HUDs, menus, onboarding, shop UI, inventory, mobile controls, controller
 - Keep the client UI as display/input; server verifies all consequential actions.
 - Treat the GUI tree as the visual source of truth. Update `StarterGui`, Rojo-mapped `.rbxmx`/model assets, or existing UI components before adding LocalScripts that override layout, colors, labels, or visibility at runtime.
 - Use scripts for interaction logic, data binding, animations, responsive behavior, and dynamic repeated content, not as a substitute for persistent GUI edits.
-- Respect safe areas and input modality.
+- For gameplay input use the [Input Action System](https://create.roblox.com/docs/input/input-action-system.md). Put `InputContext` instances in `ReplicatedStorage`, give each `InputAction` one `InputBinding` per device and link the touch binding to its `UIButton`. Use a higher `Priority` context with `Sink` to block gameplay keys while a menu is open.
+- Choose prompts and touch controls from `UserInputService.PreferredInput` and update them when it changes. `TouchEnabled` is also true on touchscreen laptops.
+- Respect safe areas.
 - For ViewportFrame previews, verify actual supported visual features before relying on particles, beams, trails, or lighting assumptions.
+
+## Player-written Text
+
+Use for pet names, signs, titles, boards and any other text players type that others can see. Roblox can limit or remove a game that skips this.
+
+- Filter on the server when the player submits. Call `TextService:FilterStringAsync(text, player.UserId)` in `pcall`, then `GetNonChatStringForBroadcastAsync()` for text everyone sees or `GetNonChatStringForUserAsync(viewer.UserId)` for one viewer. If either call fails, show nothing and do not retry.
+- Accept one submission per player per 60 seconds, enforced on the server. Check length and UTF-8 validity first.
+- Filter saved text again when its author joins. The call fails if the author is not in the server.
+- Send anything players could use to hold a conversation through `TextChatService`.
+
+See [text filtering](https://create.roblox.com/docs/ui/text-filtering.md) and [chat guidelines](https://create.roblox.com/docs/chat/guidelines.md).
 
 ## Icon And Image Assets
 
@@ -51,6 +66,8 @@ Use `world-building.md` for asset production choices, safe imported models, bloc
 Use for character animation, emotes, marker events, TweenService, particles, beams, trails, camera shake, sound, music, voice, and accessibility feedback.
 
 - Load and play animations through current Animator patterns.
+- R15 characters use [`AnimationConstraint`](https://create.roblox.com/docs/reference/engine/classes/AnimationConstraint.md) joints when the Avatar Joint Upgrade is on. That is the default in new experiences and applies to every R15 game from February 18, 2027. `IsA("Motor6D")` checks miss them and writing `C0` or `C1` errors. Find the joint by class with a `Motor6D` fallback for R6 and saved rigs.
+- For procedural poses, multiply into `joint.Transform` on the client in `RunService.PreSimulation`. Prefer `IKControl` for look-at.
 - Use animation markers to synchronize hitboxes, sounds, VFX, and gameplay windows.
 - Use TweenService for UI and property animation; avoid busy loops.
 - Pool repeated VFX containers when measured churn warrants it; prefer native emitters for individual particles. See `performance-patterns.md` for capacity, reset, and lifetime handling.
@@ -68,7 +85,7 @@ Use for constraints, movers, vehicles, platforms, doors, ragdolls, projectiles, 
 - Prefer constraints and current mover APIs over deprecated BodyMover classes.
 - Understand assembly roots and anchoring before changing physics behavior.
 - Use collision groups or constraints for filtering; keep `CanCollide`, `CanTouch`, and `CanQuery` semantics separate.
-- Set or inspect network ownership for responsive but secure movement.
+- Set or inspect network ownership for responsive movement. A client that owns a part can move it anywhere, so ownership is not a defense against cheating.
 - Profile physics-heavy features with Studio tools.
 
 ## NPCs And AI
@@ -99,36 +116,19 @@ Use for lobbies, parties, reserved servers, ranked matchmaking, server browsers,
 - Treat teleport data as client-visible/spoofable unless verified through server-side state.
 - Use MemoryStore for short-lived queues and server listings.
 - Use MessagingService for lightweight cross-server notifications, not durable state.
-- Preserve party and match state through server-verified handoff.
+- Preserve party and match state through server-verified handoff. Read `Player.PartyId` on the server and teleport the whole party in one `TeleportAsync` call.
 
 ## Open Cloud And External Services
 
 Use for CI/CD, asset upload, experience configuration, external moderation tools, dashboards, data recovery, group/user operations, and webhooks.
 
-- Open Cloud is external HTTP, not an in-experience service.
-- Keep API keys and OAuth secrets outside Roblox clients and source control.
-- Use least-privilege keys and rotate compromised credentials.
-- For in-experience calls to your own backend, use HttpService and server-only code.
-- Prefer Roblox-native services for gameplay state. Add external databases only when the requirement needs cross-product data, relational/reporting queries, compliance workflows, support tooling, or integrations Roblox services cannot provide.
-- For backend/database work, load `observability-external-services.md` and define source of truth, idempotency, outage behavior, and data privacy before implementation.
+- Open Cloud is external HTTP, not an in-experience service. Use least-privilege keys, keep them out of clients and source control, and rotate compromised ones.
+- Before adding a backend or database, follow [observability and external services](observability-external-services.md#native-first-decision) for when it is justified, the server boundary, idempotency, outage behavior and privacy.
 
-## Observability And Debuggability
+## Observability, Analytics And Liveops
 
-Use for errors, warnings, traces, analytics, dashboards, release monitoring, and debugging context.
+Use for errors, traces, dashboards, funnels, economy health, feature flags, A/B tests, release monitoring, and rollback planning. Follow [observable-by-default contracts](observability-external-services.md#observable-by-default-contracts), the [error message rules](observability-external-services.md#error-report-discipline) and [analytics and liveops](observability-external-services.md#analytics-and-liveops).
 
-- Keep `warn()` and `error()` messages stable so Error Report groups them usefully.
-- Generate server-side trace IDs for consequential flows that cross remotes, persistence, purchases, teleport, MemoryStore, HttpService, or Open Cloud.
-- Use AnalyticsService for economy, funnel, and custom product events after successful operations.
-- Use Developer Console, Output, Script Profiler, MicroProfiler, DataStore observability, MemoryStore observability, and Error Report before adding custom telemetry.
-- Add external telemetry only when Roblox-native dashboards cannot answer the operational question.
-
-## Analytics And Liveops
-
-Use for funnels, retention, economy health, events, feature flags, A/B tests, operational dashboards, and rollback planning.
-
-- Define metrics before implementation.
 - Log economy sources/sinks and purchase outcomes server-side.
 - Track onboarding completion and failure points.
-- Use config flags to disable risky systems quickly.
 - Plan rollback for data migrations, monetization changes, and live events.
-- Avoid high-cardinality event names; use stable names and limited custom fields.

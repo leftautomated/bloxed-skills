@@ -47,6 +47,7 @@ type TraceContext = {
 	serverJobId: string,
 	placeVersion: number?,
 	attempt: number?,
+	dependency: string?, -- DataStore, Marketplace, Teleport, HttpService or endpoint
 }
 ```
 

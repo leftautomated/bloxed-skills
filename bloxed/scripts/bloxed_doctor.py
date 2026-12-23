@@ -245,7 +245,7 @@ def print_markdown(report: dict[str, Any]) -> None:
     else:
         print("- Decide whether this should be a Studio-first or Rojo/file-based project.")
     if report["files"]["aftman"]:
-        print("- Use the pinned Aftman toolchain where possible.")
+        print("- Use the pinned aftman.toml versions. Aftman is archived; Rokit reads the same file.")
     if report["files"]["rokit"]:
         print("- Use the pinned Rokit toolchain where possible.")
     if report["files"]["selene"] or report["files"]["stylua"]:

@@ -35,4 +35,4 @@ Use after identifying a bottleneck, or when designing a workload with a known sc
 - [Identify performance issues](https://create.roblox.com/docs/performance-optimization/identify): profiling and bottleneck selection.
 - [Improve performance](https://create.roblox.com/docs/performance-optimization/improve): native instancing, rendering cost, and script optimization.
 - [Design for performance](https://create.roblox.com/docs/performance-optimization/design): device limits, asset reuse, streaming, and measurement constraints.
-- [WorldRoot](https://create.roblox.com/docs/reference/engine/classes/WorldRoot): native spatial query behavior.
+- [WorldRoot](https://create.roblox.com/docs/reference/engine/classes/WorldRoot.md): native spatial query behavior.

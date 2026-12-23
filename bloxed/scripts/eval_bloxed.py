@@ -35,7 +35,18 @@ ROUTES = {
     "docs": "current-docs.md",
 }
 
+# Retired names may only appear on a line that says so. Manifest filenames are detection, not advice.
+RETIRED = {
+    "Aftman": "Rokit",
+    "TestEZ": "Jest Roblox",
+    "ContextActionService": "Input Action System",
+    "TeleportPartyAsync": "TeleportAsync with Player.PartyId",
+    "docs/en-us/ai/build.md": "docs/studio/mcp.md",
+}
+RETIRED_CONTEXT = re.compile(r"archived|deprecated|retired|\bover\b", re.I)
+
 REQUIRED_DOC_URLS = [
+    "https://create.roblox.com/docs/best-practices.json",
     "https://create.roblox.com/docs/llms.txt",
     "https://create.roblox.com/docs/reference/engine/llms.txt",
     "https://create.roblox.com/docs/cloud/llms.txt",
@@ -158,6 +169,29 @@ def check_current_docs(skill_dir: Path) -> list[Result]:
     for url in REQUIRED_DOC_URLS:
         checks.append(result(f"docs.url.{url}", url in text, f"contains {url}"))
     return checks
+
+
+def stale_advice(text: str) -> list[str]:
+    """Lines that name a retired tool, API or page without saying it is retired."""
+    found = []
+    for number, line in enumerate(text.splitlines(), 1):
+        advice = re.sub(r"\w+\.toml", "", line)
+        if RETIRED_CONTEXT.search(advice):
+            continue
+        found.extend(f"line {number}: {name}, use {new}" for name, new in RETIRED.items()
+                     if name.lower() in advice.lower())
+    return found
+
+
+def check_retired(skill_dir: Path, skill_md: str) -> list[Result]:
+    sources = {path.name: read(path) for path in sorted((skill_dir / "references").glob("*.md"))}
+    sources["SKILL.md"] = skill_md
+    found = [f"{name} {item}" for name, text in sources.items() for item in stale_advice(text)]
+    caught = stale_advice("- Aftman to pin `rojo`.\n- `aftman.toml`: pinned tools.\n- Aftman is archived.")
+    return [
+        result("retired.advice", not found, f"retired names recommended: {found}"),
+        result("retired.detector", caught == ["line 1: Aftman, use Rokit"], f"detector caught {caught}"),
+    ]
 
 
 def check_doctor(skill_dir: Path) -> list[Result]:
@@ -530,6 +564,7 @@ def main() -> int:
     checks.extend(check_metadata(skill_dir, skill_md))
     checks.extend(check_router_and_refs(skill_dir, skill_md))
     checks.extend(check_current_docs(skill_dir))
+    checks.extend(check_retired(skill_dir, skill_md))
     checks.extend(check_doctor(skill_dir))
     checks.extend(check_playtest(skill_dir))
     checks.extend(check_repo_shareability(skill_dir))

@@ -15,7 +15,7 @@ Then inspect the files it points to. Prefer the project's current stack over int
 ## Detection Heuristics
 
 - `default.project.json` or `*.project.json`: Rojo file-to-instance mapping.
-- `aftman.toml`: pinned Roblox toolchain.
+- `rokit.toml`, `aftman.toml` or `foreman.toml`: pinned Roblox toolchain.
 - `wally.toml`: package dependencies.
 - `selene.toml`: Luau lint rules.
 - `stylua.toml`: Luau formatting.
@@ -37,7 +37,7 @@ src/
   replicated/
   studio/
 default.project.json
-aftman.toml
+rokit.toml
 wally.toml
 selene.toml
 stylua.toml
@@ -55,11 +55,13 @@ Common Rojo mapping:
 
 Use only when absent and appropriate:
 
-- Aftman to pin `rojo`, `wally`, `selene`, `stylua`, and optional `lune`.
+- Rokit to pin `rojo`, `wally`, `selene`, `stylua`, and optional `lune`.
 - Rojo for source control and builds.
 - Wally for shared packages such as cleanup utilities, signals, promises, testing frameworks, and networking helpers when the project already accepts packages.
 - Selene plus StyLua for static checks and formatting.
-- TestEZ or an existing test framework for pure ModuleScript logic.
+- Jest Roblox (`roblox/jest` and `roblox/jest-globals` on Wally) for pure ModuleScript logic. Keep an existing framework where the project has one.
+
+Aftman and TestEZ are archived. Leave them working in existing projects and suggest a move when the task touches them. Rokit reads an existing `aftman.toml`.
 
 Do not add a package manager or new framework for a tiny one-file fix.
 

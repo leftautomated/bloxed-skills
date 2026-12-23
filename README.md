@@ -73,9 +73,11 @@ npx skills add leftautomated/bloxed-skills --skill bloxed -g -a codex -y
 
 - Roblox Studio, Luau, Rojo, Script Sync, and Studio MCP workflows
 - Docs-first Rojo project JSON, plugin sync, serve/build/sourcemap, multi-place, and pinned toolchain workflows
-- Server-client architecture, remotes, DataStores, and Open Cloud
+- Roblox's current best practices list, checked before engine code is written
+- Server-client architecture, Server Authority, remotes, DataStores, and Open Cloud
 - Observability, traceable debugging, AnalyticsService, Error Report, and Creator Hub monitoring
 - Native-first external service decisions with HttpService, Secrets Store, Open Cloud, and backend/database boundaries
+- Cross-device input actions and filtering for text players write
 - UI/HUD, icons, image assets, animation, VFX, audio, physics, NPCs, teleport, and matchmaking
 - Full-game build records, asset provenance and load checks, safe model intake, map production, and first-session/device QA
 - Game feel, input buffering, camera/combat feedback, frame budgets, pooling, spatial queries, and time slicing
