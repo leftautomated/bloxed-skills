@@ -172,3 +172,7 @@ Use $bloxed to add secure DataStore-backed inventory saving to this Roblox proje
 ```text
 Use $bloxed to review my RemoteEvents for exploit paths and missing validation.
 ```
+
+## License
+
+[MIT](LICENSE)

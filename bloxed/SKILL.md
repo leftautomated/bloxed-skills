@@ -1,6 +1,7 @@
 ---
 name: bloxed
 description: Build, debug, review, playtest and ship Roblox experiences. Use for Luau, Roblox Studio and MCP, Rojo, gameplay, DataStores, remotes, UI, assets, sound design, environments, performance and live operations.
+license: MIT
 ---
 
 # Bloxed
