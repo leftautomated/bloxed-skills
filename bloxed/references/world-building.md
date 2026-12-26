@@ -11,6 +11,7 @@ Use for terrain, structures, props, procedural construction, generated models, s
 ## Choose The Production Method
 
 - Use parts or deterministic procedural construction for simple geometry and tunable structures.
+- Settle the look of a hero prop or a landmark in a [Three.js mockup](threejs-mockups.md) before producing it.
 - Use existing mesh/DCC workflows or available generation tools for distinctive shapes and hero props. Discover actual tool capabilities; do not assume mesh or scene generation is installed.
 - Reuse reviewed project assets first. For Creator Store/Toolbox intake and uploads, load `asset-pipeline.md`.
 - Keep reusable templates in the project's asset containers and place only active instances in `Workspace`. Preserve source models and generation parameters so revisions remain reproducible.

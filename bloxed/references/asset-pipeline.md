@@ -6,6 +6,8 @@ Match the requested style and preserve the reference's exact pixel dimensions un
 
 For original work guided by a reference, start from the closest approved asset when available. Compare framing, proportions, silhouette, distinctive features and materials side by side at player size. Measure a difference when it clarifies the defect. Choose the next adjustment from the visible mismatch and the brief. Keep third party study captures local. Never copy, trace or ship them.
 
+When the look of a prop, an effect or a scene is not settled yet, [mock it up in Three.js](threejs-mockups.md) and have a person approve it before building it in Roblox.
+
 For playable models use the [five views](visual-diagnostics.md#five-views), reserving an independent angle when available. After replacing a [greybox](world-building.md), replay the [affected interaction](playtest-evidence.md). Judge appearance and traversal separately.
 
 ## Inventory And Provenance

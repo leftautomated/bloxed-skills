@@ -79,6 +79,7 @@ npx skills add leftautomated/bloxed-skills --skill bloxed -g -a codex -y
 - Native-first external service decisions with HttpService, Secrets Store, Open Cloud, and backend/database boundaries
 - Cross-device input actions and filtering for text players write
 - UI/HUD, icons, image assets, animation, VFX, audio, physics, NPCs, teleport, and matchmaking
+- Three.js mockups of props, effects and scenes, measured against a reference and checked against Roblox's limits before anything is built
 - Full-game build records, asset provenance and load checks, safe model intake, map production, and first-session/device QA
 - Game feel, input buffering, camera/combat feedback, frame budgets, pooling, spatial queries, and time slicing
 - Monetization, security, performance, publishing, liveops, and validation loops
@@ -86,6 +87,18 @@ npx skills add leftautomated/bloxed-skills --skill bloxed -g -a codex -y
 For a 3D asset or route that looks wrong, ask for `bloxed:visual`. The [visual guide](bloxed/references/visual-diagnostics.md) compares five player views and maps symptoms to small tests.
 
 For sound effects, ambience, mixing or audio that plays late or not at all, ask for `bloxed:sound`. The [sound guide](bloxed/references/sound-design.md) covers cue sheets, takes, measurements, levels and Roblox audio wiring.
+
+## Mockups
+
+Ask for `bloxed:mockup` to settle how something looks before building it in Roblox.
+
+```text
+Use $bloxed to mock up a brazier for our dungeon in Three.js. The reference is brazier.mp4.
+```
+
+The agent writes one scene file. The bundled tool draws it, films it, plays it beside the reference, measures the two in stills and in movement, exports the meshes and flipbooks, and checks them against Roblox's limits. Every picture comes twice: the look you want, and what is left of it once only the pieces Roblox can take are there. Nothing is handed over for Studio until a person approves the look. Then it writes the model, the pictures, the steps, and two scripts: one makes the lights and effects in Studio, and the other has them move in the game as they did in the mockup. The [mockup guide](bloxed/references/threejs-mockups.md) covers the whole path.
+
+It needs Python 3.9, any Chromium browser, and ffmpeg for clips. Nothing is uploaded.
 
 ## Playtesting
 
@@ -107,6 +120,7 @@ The [Studio cleanup workflow](bloxed/references/studio-mcp.md#studio-session-own
 bloxed/
 ├── SKILL.md
 ├── agents/openai.yaml
+├── assets/threejs-mockup/
 ├── references/
 │   ├── architecture.md
 │   ├── asset-pipeline.md
@@ -121,6 +135,7 @@ bloxed/
 │   ├── sound-design.md
 │   ├── studio-mcp.md
 │   ├── subsystems.md
+│   ├── threejs-mockups.md
 │   ├── tooling-projects.md
 │   ├── validation-loops.md
 │   ├── visual-diagnostics.md
@@ -128,6 +143,7 @@ bloxed/
 └── scripts/
     ├── bloxed_doctor.py
     ├── eval_bloxed.py
+    ├── mockup.py
     └── playtest.py
 ```
 
@@ -137,6 +153,12 @@ Run the bundled evals after editing the skill:
 
 ```sh
 python3 bloxed/scripts/eval_bloxed.py bloxed
+```
+
+Test the mockup tool, which draws in a browser nobody sees (a few minutes):
+
+```sh
+cd tests/mockup && python3 -B -m unittest && node --test
 ```
 
 Check that `skills.sh` can discover the package:
