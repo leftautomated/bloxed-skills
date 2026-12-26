@@ -23,6 +23,7 @@ ROUTES = {
     "feel": "game-feel.md",
     "performance": "performance-patterns.md",
     "asset": "asset-pipeline.md",
+    "mockup": "threejs-mockups.md",
     "sound": "sound-design.md",
     "visual": "visual-diagnostics.md",
     "world": "world-building.md",
@@ -470,6 +471,48 @@ else:
     return checks
 
 
+def check_mockup(skill_dir: Path) -> list[Result]:
+    """The mockup tool as far as it goes without a browser: it is all here, starts a mockup and will not skip a step."""
+    stage, tool = skill_dir / "assets" / "threejs-mockup" / "stage", skill_dir / "scripts" / "mockup.py"
+    wanted = {name for path in stage.glob("*.*") for name in re.findall(r"""['"](?:\./|/stage/)([\w-]+\.(?:js|css))['"]""", read(path))}
+    missing = sorted(name for name in wanted if not (stage / name).is_file())
+    checks = [result("mockup.files", bool(wanted) and not missing, f"{len(wanted)} files the page asks for, missing: {missing}")]
+    scripts = set(re.findall(r'"([\w-]+\.luau)"', read(tool)))
+    missing = sorted(name for name in scripts if not (stage.parent / name).is_file())
+    checks.append(result("mockup.scripts", bool(scripts) and not missing, f"{len(scripts)} scripts it hands over, missing: {missing}"))
+    with tempfile.TemporaryDirectory(prefix="bloxed-mockup-") as directory:
+        def invoke(name, args, code, contains):
+            proc = subprocess.run([sys.executable, "-B", str(tool), *args], cwd=directory, text=True, capture_output=True, timeout=20)
+            said = (proc.stdout + proc.stderr).strip()
+            checks.append(result(f"mockup.{name}", proc.returncode == code and contains in said, f"exit {proc.returncode}: {said[-200:]}"))
+
+        invoke("new", ["new", "shrine", "--title", "Stone shrine"], 0, "shrine is ready")
+        started = Path(directory) / "shrine"
+        files = {path.name for path in started.iterdir()} if started.is_dir() else set()
+        checks.append(result("mockup.starter", {"scene.js", "mockup.json", ".gitignore"} <= files, f"starts with {sorted(files)}"))
+        invoke("keeps_work", ["new", "shrine"], 1, "already has a mockup.json")
+        invoke("draw_first", ["check", "shrine"], 1, "there is no render yet")
+        invoke("approval", ["pack", "shrine"], 1, "a person has to like the look first")
+
+    # One thing Roblox takes and one it does not, through the real checks.
+    probe = """
+import importlib.util, json, sys
+spec = importlib.util.spec_from_file_location("mockup", sys.argv[1])
+mockup = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mockup)
+def failing(rate):
+    piece = {"name": "sparks", "fate": "rebuilt", "as": "ParticleEmitter", "set": {"Rate": rate}, "blocked": [], "lost": []}
+    report = {"pieces": [piece], "sources": {}, "undeclared": [], "repeatable": True, "flipbooks": [], "gap": {}, "warnings": [], "glitches": [], "clips": [], "filmed": []}
+    return [row["check"] for row in mockup.judge(report, {"parts": [], "bytes": 0, "size": [0, 0, 0]}) if row["severity"] == "fail" and not row["ok"]]
+print(json.dumps([failing(60), failing(900)]))
+"""
+    proc = subprocess.run([sys.executable, "-B", "-c", probe, str(tool)], text=True, capture_output=True, timeout=20)
+    # Both have something Roblox makes itself, which is enough to cross. Only the second asks an emitter for more than Roblox gives.
+    found = json.loads(proc.stdout) if proc.returncode == 0 else proc.stderr.strip()
+    checks.append(result("mockup.limits", found == [[], ["roblox.rebuilt"]], f"checks that fail: {found}"))
+    return checks
+
+
 def check_repo_shareability(skill_dir: Path) -> list[Result]:
     repo_root = skill_dir.parent
     checks: list[Result] = []
@@ -520,6 +563,7 @@ def check_repo_shareability(skill_dir: Path) -> list[Result]:
             [
                 result("repo.ci.runs_eval", "eval_bloxed.py" in workflow, "CI runs eval_bloxed.py"),
                 result("repo.ci.runs_skills_list", "skills add . --list" in workflow, "CI verifies skills.sh discovery"),
+                result("repo.ci.runs_mockup", "tests/mockup" in workflow, "CI runs the mockup tool's own tests"),
             ]
         )
 
@@ -544,7 +588,7 @@ def check_repo_shareability(skill_dir: Path) -> list[Result]:
     ]
     checks.append(result("repo.generated_files.clean", not generated, "no generated install/cache files are present"))
 
-    for script_name in ["bloxed_doctor.py", "eval_bloxed.py", "playtest.py"]:
+    for script_name in ["bloxed_doctor.py", "eval_bloxed.py", "mockup.py", "playtest.py"]:
         script_path = skill_dir / "scripts" / script_name
         executable = os.access(script_path, os.X_OK)
         checks.append(result(f"repo.script_executable.{script_name}", executable, f"{script_name} is executable"))
@@ -567,6 +611,7 @@ def main() -> int:
     checks.extend(check_retired(skill_dir, skill_md))
     checks.extend(check_doctor(skill_dir))
     checks.extend(check_playtest(skill_dir))
+    checks.extend(check_mockup(skill_dir))
     checks.extend(check_repo_shareability(skill_dir))
 
     failures = [item for item in checks if not item.ok]

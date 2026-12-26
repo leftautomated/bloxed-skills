@@ -21,5 +21,26 @@ jobs:
       - name: Run Bloxed evals
         run: python3 bloxed/scripts/eval_bloxed.py bloxed
 
+      # The runner has Chrome but no graphics card, no ffmpeg and no lune, which stands in for Studio.
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install lune
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/lune.zip" https://github.com/lune-org/lune/releases/download/v0.10.5/lune-0.10.5-linux-x86_64.zip
+          echo "1fb5dee6a1afa1d300092805c6e660fe06144d29dd68c45cf6956f040667f791  $RUNNER_TEMP/lune.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/lune.zip" -d "$RUNNER_TEMP"
+          echo "LUNE=$RUNNER_TEMP/lune" >> "$GITHUB_ENV"
+
+      - name: Test the mockup tool
+        working-directory: tests/mockup
+        shell: bash
+        env:
+          MOCKUP_SOFTWARE: "1"
+        run: |
+          python3 -B -m unittest test_limits test_mockup test_build test_render 2>&1 | tee "$RUNNER_TEMP/tests.txt"
+          if grep "skipped=" "$RUNNER_TEMP/tests.txt"; then echo "Everything these tests need is installed here, so none may be skipped."; exit 1; fi
+          node --test measure.test.mjs live.test.mjs
+
       - name: Verify skills.sh discovery
         run: npx --yes skills add . --list
