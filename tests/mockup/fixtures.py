@@ -62,6 +62,8 @@ def glb(meshes, extras=None):
         primitives = []
         for item in mesh["primitives"]:
             attributes = primitives[-1]["attributes"] if item.get("shared") else {"POSITION": accessor([tuple(map(float, p)) for p in item["positions"]], "VEC3", 5126, "f")}
+            if item.get("normals"):
+                attributes["NORMAL"] = accessor(item["normals"], "VEC3", 5126, "f")
             if item.get("uvs") and not item.get("shared"):
                 attributes["TEXCOORD_0"] = accessor([tuple(map(float, p)) for p in item["uvs"]], "VEC2", 5126, "f")
             material = {"name": mesh["name"] + "_material", "pbrMetallicRoughness": {}}

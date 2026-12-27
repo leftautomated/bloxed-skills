@@ -88,6 +88,10 @@ For a 3D asset or route that looks wrong, ask for `bloxed:visual`. The [visual g
 
 For sound effects, ambience, mixing or audio that plays late or not at all, ask for `bloxed:sound`. The [sound guide](bloxed/references/sound-design.md) covers cue sheets, takes, measurements, levels and Roblox audio wiring.
 
+## Compare game feel
+
+Ask for `bloxed:compare` to tune movement, camera and impact feedback in a synchronized local comparison. The [gameplay guide](bloxed/references/gameplay-checks.md) includes timing and collision fixtures, GLB surface diagnostics, and recorded camera checks for overdraw, detail changes and streaming. The simulations run locally. A project driver supplies real play observations.
+
 ## Mockups
 
 Ask for `bloxed:mockup` to settle how something looks before building it in Roblox.
@@ -126,6 +130,7 @@ bloxed/
 │   ├── asset-pipeline.md
 │   ├── current-docs.md
 │   ├── game-design.md
+│   ├── gameplay-checks.md
 │   ├── game-feel.md
 │   ├── observability-external-services.md
 │   ├── performance-patterns.md

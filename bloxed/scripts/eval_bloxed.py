@@ -20,6 +20,7 @@ ROUTES = {
     "debug": "validation-loops.md#bug-loop",
     "review": "architecture.md",
     "security": "validation-loops.md#security-loop",
+    "compare": "gameplay-checks.md",
     "feel": "game-feel.md",
     "performance": "performance-patterns.md",
     "asset": "asset-pipeline.md",

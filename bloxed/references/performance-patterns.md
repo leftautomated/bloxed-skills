@@ -30,6 +30,12 @@ Use after identifying a bottleneck, or when designing a workload with a known sc
 - Treat custom GLSL, draw submission, render targets, near-plane tuning, and physics solver options from other engines as API-dependent requests. Verify a current documented Roblox path before promising them; do not translate those recipes into invented APIs or per-frame server loops.
 - Offscreen presentation can sometimes update less often, but camera visibility must not disable authoritative damage, collisions, timers, or AI rules. For world streaming and procedural generation, use `world-building.md`.
 
+## Test the boundary
+
+For custom detail levels, choose by projected size and try separate entry and exit thresholds. For example, enter high detail above 110 pixels and leave below 90. For custom chunk retention, unload farther out than the load radius. Start with native controls. Pace back and forth, then travel quickly and return after a respawn. Confirm gameplay and collision survive a visual transition.
+
+[Measure a camera pass](gameplay-checks.md#inspect-a-camera-pass) from near, typical and distant views with overlapping effects. Compare peak layers, frame time and legibility with one emitter disabled. Keep the baseline and the first problematic frame.
+
 ## Current Sources
 
 - [Identify performance issues](https://create.roblox.com/docs/performance-optimization/identify): profiling and bottleneck selection.

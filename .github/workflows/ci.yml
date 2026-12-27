@@ -38,9 +38,9 @@ jobs:
         env:
           MOCKUP_SOFTWARE: "1"
         run: |
-          python3 -B -m unittest test_limits test_mockup test_build test_render 2>&1 | tee "$RUNNER_TEMP/tests.txt"
+          python3 -B -m unittest test_limits test_surfaces test_mockup test_build test_render 2>&1 | tee "$RUNNER_TEMP/tests.txt"
           if grep "skipped=" "$RUNNER_TEMP/tests.txt"; then echo "Everything these tests need is installed here, so none may be skipped."; exit 1; fi
-          node --test measure.test.mjs live.test.mjs
+          node --test measure.test.mjs live.test.mjs gameplay.test.mjs
 
       - name: Verify skills.sh discovery
         run: npx --yes skills add . --list

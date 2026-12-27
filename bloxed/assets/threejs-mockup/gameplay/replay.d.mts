@@ -1,0 +1,11 @@
+export type Key = 'buffer' | 'grace' | 'ramp' | 'damping' | 'shake' | 'stop' | 'particles';
+export type Mode = 'landing' | 'ledge' | 'impact';
+export type Settings = Record<Key, number>;
+export const modes: Record<Mode, string>;
+export const original: Settings;
+export const defaults: Settings;
+export const controls: Record<Key, [string, string, number, number, number, number]>;
+export type Frame = { t: number; x: number; y: number; camera: number; shakePx: number; jump: number | null; paused: number; sparks: number[][]; impact: number; edge: number };
+export function replay(settings: Settings, mode: Mode, fps: number, hitch: boolean): Frame[];
+export function draw(canvas: HTMLCanvasElement, frame: Frame, mode: Mode, ink: { text: string; actor: string; back: string }): void;
+export function metrics(frame: Frame, mode: Mode): string[];

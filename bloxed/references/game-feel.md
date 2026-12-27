@@ -31,6 +31,19 @@ Use for movement responsiveness, jump forgiveness, combat contact, camera behavi
 - Coordinate animation, [audio](sound-design.md), particles, and optional visual squash/stretch around the same event. Keep cosmetic deformation separate from authoritative collision and rig dimensions; use BillboardGui for world-space labels when appropriate.
 - Distinguish cosmetic hit stop from a gameplay stun. A local animation pause must not freeze the whole simulation, alter unrelated timers, or grant invulnerability. If stopping movement affects combat, the server owns its duration and rules; input, UI, and unrelated actors should remain responsive.
 
+## Tune one variable
+
+Try these starting ranges only for a new prototype. Keep existing design targets for a shipped controller.
+
+| Goal | First comparison | Reject the change if |
+|---|---|---|
+| Precise platforming | Compare 60 to 120 ms of ledge grace and 70 to 140 ms of buffering separately. Use the shorter end for strict timing. | A held press jumps twice or a stale press survives a reset. |
+| Responsive traversal | Try 80 to 180 ms to full speed for quick turns, 200 to 400 ms for heavier movement. | The avatar overshoots its intended stopping distance or reverses more slowly at low fps. |
+| Follow camera | Try response rates of 8 to 16 per second. Start higher for close aiming and lower for exploration. | Aim drifts after a shake, or the view hides a needed landing. |
+| Combat | Compare no stop with 30 to 80 ms of visual hit stop. Use less on frequent light attacks. Start with shake off for precise aim. | Active damage extends, inputs disappear or the stop obscures the next warning. |
+
+Run the [paired simulation and measured course](gameplay-checks.md) and verify the selected tuning in play.
+
 ## Verification
 
 Compare the affected mechanic at low and high frame rates and through a long-frame interruption. Check one accepted press produces one action, repeated contacts follow the intended damage cadence, and buffering cannot bypass cooldown/stun rules. Test rejection, death/respawn, latency, and camera teardown when relevant. Verify reduced-motion settings and the actual aiming/hit path, not only the visible effect.

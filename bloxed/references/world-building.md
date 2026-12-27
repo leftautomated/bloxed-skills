@@ -29,6 +29,8 @@ Use the [five views](visual-diagnostics.md#five-views) for playable models and r
 
 ## Traversal And Streaming Checks
 
+Record a [short boundary pass](gameplay-checks.md#inspect-a-camera-pass) for an important landmark. Keep the route and camera fixed across revisions.
+
 Walk the route as a player, not only with the editor camera. Check spawn clearance, doors/stairs/jumps, camera obstruction, checkpoints, respawn, interaction reach, boundaries, and recovery from falls or stuck states. Capture representative views to review visual problems; screenshots alone do not establish playability.
 
 Inspect the place's streaming settings and current [instance streaming documentation](https://create.roblox.com/docs/workspace/streaming) before changing them. Test travel, respawn, and distant interactions with streamed content; client scripts must tolerate world instances arriving and leaving. Use per-model persistence selectively rather than keeping the whole map resident.

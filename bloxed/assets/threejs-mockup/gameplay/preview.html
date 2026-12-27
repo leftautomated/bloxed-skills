@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare game feel</title>
+<style>
+:root{color-scheme:dark light;font:16px system-ui}body{max-width:960px;margin:auto;padding:3vw}main,section,header{display:grid;gap:1rem}
+section{grid-template-columns:repeat(2,minmax(0,1fr))}header{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+canvas{width:100%;background:color-mix(in srgb,CanvasText 6%,Canvas);border-radius:10px}
+input[type=range]{width:100%}button,select{font:inherit;padding:6px}label{display:block}p{line-height:1.6}
+@media(max-width:580px){section{grid-template-columns:1fr}p,h2{margin:.25em 0}}
+</style>
+<main><h1>Compare game feel</h1>
+<header><select aria-label="Scenario" id="mode"></select><select id="rate" aria-label="Frame rate"><option>30</option><option selected>60</option><option>120</option></select>
+<label><input id="stall" type="checkbox"> Frame stall</label><button id="copy">Use as original</button><button id="reset">Reset both</button></header>
+<div id="note"></div>
+<section><div><h2>Original</h2><canvas width="720" height="400"></canvas><p></p></div>
+<div><h2>Revision</h2><canvas width="720" height="400"></canvas><p></p></div></section>
+<header><button id="back">Previous frame</button><button id="play">Play</button><button id="next">Next frame</button><output id="stamp"></output></header>
+<input id="scrub" type="range" min="0" aria-label="Frame">
+<header id="knobs"></header><button id="save">Save comparison</button>
+<small>Local simulation. Both views use the same inputs. These settings only change the revision.</small></main>
+<script type="module">
+/* replay */
+const byId = id => document.getElementById(id);
+const mode = byId('mode'), rate = byId('rate'), stall = byId('stall'), scrub = byId('scrub');
+let initial = {...original};
+let settings = {...defaults}, runs, raf, start;
+for (const name of Object.keys(modes)) mode.add(new Option(name[0].toUpperCase()+name.slice(1), name));
+function show(index) {
+  scrub.value = index;
+  const at = +scrub.value;
+  byId('stamp').value = Math.round(runs[0][at].t) + ' ms';
+  document.querySelectorAll('canvas').forEach((canvas, i) => {
+    const f = runs[i][at];
+    draw(canvas, f, mode.value, {text:'CanvasText',actor:i?'LinkText':'CanvasText',back:'Canvas'});
+    canvas.nextElementSibling.textContent = metrics(f,mode.value).join(' / ');
+  });
+}
+function pause(){cancelAnimationFrame(raf);raf=null;byId('play').textContent='Play'}
+function refresh(ms) {
+  pause();
+  runs = [initial,settings].map(s => replay(s,mode.value,+rate.value,stall.checked));
+  scrub.max = runs[0].length-1;
+  byId('note').textContent = modes[mode.value];
+  show(runs[0].findIndex(f=>f.t>=ms));
+}
+function knobs(){
+  byId('knobs').replaceChildren();
+  for(const [key,[title,unit,min,max,step]] of Object.entries(controls)){
+    const label = document.createElement('label'), text = document.createElement('span'), input = document.createElement('input');
+    Object.assign(input,{type:'range',min,max,step,value:settings[key]});
+    const update=()=>{text.textContent=title+' '+input.value+' '+unit};
+    input.oninput=()=>{settings[key]=+input.value;update();refresh(runs[0][+scrub.value].t)};
+    update();label.append(text,input);byId('knobs').append(label);
+  }
+}
+function tick(now){
+  const ms=now-start;
+  if(ms>=2000){show(+scrub.max);pause();return}
+  show(Math.max(0,runs[0].findIndex(f=>f.t>ms)-1));raf=requestAnimationFrame(tick);
+}
+byId('play').onclick=()=>{if(raf!=null)return pause();start=performance.now()-(scrub.value===scrub.max?0:runs[0][+scrub.value].t);byId('play').textContent='Pause';raf=requestAnimationFrame(tick)};
+scrub.oninput=()=>{pause();show(+scrub.value)};
+byId('back').onclick=()=>{pause();show(+scrub.value-1)};
+byId('next').onclick=()=>{pause();show(+scrub.value+1)};
+byId('copy').onclick=()=>{initial={...settings};refresh(runs[0][+scrub.value].t)};
+byId('reset').onclick=()=>{initial={...original};settings={...defaults};knobs();refresh(900)};
+byId('save').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({source:'simulation',mode:mode.value,fps:+rate.value,hitch:stall.checked,initial,settings,runs})],{type:'application/json'}));
+  a.download='comparison.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+for(const select of [mode,rate,stall]) select.onchange=()=>refresh(900);
+knobs();refresh(900);
+</script></html>

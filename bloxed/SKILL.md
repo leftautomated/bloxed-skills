@@ -19,6 +19,7 @@ Match the request even without a command. Read only the relevant section. Follow
 | `bloxed:debug` | [Reproduction and regression](references/validation-loops.md#bug-loop) |
 | `bloxed:review` | [Architecture and authority](references/architecture.md) |
 | `bloxed:security` | [Trust boundaries and defensive checks](references/validation-loops.md#security-loop) |
+| `bloxed:compare` | [Compare game feel, replay collisions and check surfaces, detail, streaming and overdraw](references/gameplay-checks.md) |
 | `bloxed:feel` | [Movement, combat and camera feedback](references/game-feel.md) |
 | `bloxed:performance` | [Profiling and frame budgets](references/performance-patterns.md) |
 | `bloxed:asset` | [Icons, reference matching, imports and ownership](references/asset-pipeline.md) |

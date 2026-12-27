@@ -24,6 +24,8 @@ These keys are examples for project instrumentation. Measure them independently 
 
 If control passes from a scripted sequence to a player, interrupt at an awkward moment and steer away from the scripted path. Check camera ownership, input, time scale and score immediately and again after reset. When timing matters, replay with a short hitch near the decision and compare the authoritative outcome.
 
+For movement and combat use the [six timing schedules](gameplay-checks.md#replay-the-course) to exercise presses around transitions, moving contacts and damage deduplication.
+
 ## Preserve the comparison
 
 - Record build, seed, starting observations, actual inputs and timing. Align the first two traces at the choice. Mark the first differing state or frame, whether it was expected and the first unexpected result. If there is no difference where one was required, keep both traces.

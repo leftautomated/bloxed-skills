@@ -4,6 +4,8 @@ Settle how a prop, an effect or a scene looks in a browser before building it in
 
 Use a mockup when something has to match a reference, or when nobody has agreed yet how it should look. Skip it for a [greybox](world-building.md), an icon, or a small change to something already approved.
 
+For surface shimmer, [inspect the exported model](gameplay-checks.md#inspect-a-model). For movement and effects, [compare two tunings](gameplay-checks.md) before building the chosen version.
+
 `mockup.py` already has the page, the camera, the clips, the comparison, the exporter and the flipbook baker. Write only the scene.
 
 ```sh
