@@ -4,9 +4,9 @@
 
 Match the requested style and preserve the reference's exact pixel dimensions unless the user specifies another size. Default to transparent backgrounds for icons and UI sprites. Check the exported dimensions, alpha and readability at display size.
 
-For original work guided by a reference, start from the closest approved asset when available. Compare framing, proportions, silhouette, distinctive features and materials side by side at player size. Measure a difference when it clarifies the defect. Choose the next adjustment from the visible mismatch and the brief. Keep third party study captures local. Never copy, trace or ship them.
+For original work guided by a reference, start from the closest approved asset when available. Compare framing, proportions, silhouette, distinctive features and materials side by side at player size. Measure a difference when it clarifies the defect. Choose the next adjustment from the visible mismatch and the brief. Keep all references, character sheets, concept art and third party study captures strictly local—never upload them to Roblox (including via `store_image`, `upload_image`, `generate_mesh` `hintImage` or Open Cloud), and never copy, trace or ship third party captures.
 
-When the look of a prop, an effect or a scene is not settled yet, [mock it up in Three.js](threejs-mockups.md) and have a person approve it before building it in Roblox.
+When the look of a prop, an effect or a scene is not settled yet, [mock it up in Three.js](threejs-mockups.md) and have a person approve it before building it in Roblox. For R15 character modeling, scripted Blender animation, and clean FBX-to-Roblox export, follow [Blender R15 characters, animation, and export](blender-r15.md).
 
 For playable models use the [five views](visual-diagnostics.md#five-views), reserving an independent angle when available. After replacing a [greybox](world-building.md), replay the [affected interaction](playtest-evidence.md). Judge appearance and traversal separately.
 
@@ -26,7 +26,9 @@ Preserve editable originals. Reference IDs through the existing registry when av
 
 ## Upload And Load Checks
 
-1. Inspect the local output before upload: image dimensions/alpha and small-size legibility, model scale/materials, or [audio](sound-design.md) playback/loop seams as applicable. Fetch current requirements for the actual Roblox destination instead of reusing a fixed size table.
+Every Roblox upload—including Studio MCP helpers like `store_image`, `upload_image` and `generate_mesh` (`hintImage`)—uploads to Roblox cloud under the signed-in account and triggers automated moderation. Never upload reference images or unapproved assets, and screen every game asset for Roblox Community Standards (especially blood, gore, violent imagery or text) before uploading; violations can suspend the creator's account.
+
+1. Confirm explicit user approval to upload, and inspect the local output before upload: moderation safety (no blood/gore or unapproved reference art), image dimensions/alpha and small-size legibility, model scale/materials, or [audio](sound-design.md) playback/loop seams as applicable. Fetch current requirements for the actual Roblox destination instead of reusing a fixed size table.
 2. Resolve the target creator and experience from project configuration and task scope. Use available connected upload tools or documented Open Cloud routes; use Creator Hub when the required operation is unavailable there. Reuse configured authentication without exposing credentials in files or logs.
 3. Record returned IDs and pending moderation separately from verified availability. Check the asset type's current permission rules for the target experience; loading in the creator's account alone is insufficient evidence.
 4. Test in the consuming context: an actual image surface, mesh/material, animation rig, or audio emitter. For content supported by `ContentProvider:PreloadAsync`, inspect each callback's final `AssetFetchStatus`; a successful protected call does not mean every asset loaded. Unsupported content needs its own runtime check.

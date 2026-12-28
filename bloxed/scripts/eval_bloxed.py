@@ -24,6 +24,7 @@ ROUTES = {
     "feel": "game-feel.md",
     "performance": "performance-patterns.md",
     "asset": "asset-pipeline.md",
+    "character": "blender-r15.md",
     "mockup": "threejs-mockups.md",
     "sound": "sound-design.md",
     "visual": "visual-diagnostics.md",

@@ -31,10 +31,13 @@ Apply this to every Studio task, including one-off inspections, builds and sync 
 Ask before:
 
 - Publishing or overwriting a place.
+- Uploading any image, mesh, audio or other asset to Roblox cloud (including `store_image`, `upload_image`, `generate_mesh` with `hintImage`, or Open Cloud uploads).
 - Deleting large instance trees.
 - Running scripts that mutate live data, purchases, inventory, or DataStores.
 - Inserting third-party assets into a place.
 - Changing account, group, universe, payment, or privacy settings.
+
+Never upload reference images, concept art, character sheets or third-party study captures to Roblox. Tools such as `store_image`, `upload_image` and `generate_mesh` (`hintImage`) upload files to Roblox cloud under the signed-in account and run automated moderation—content like anime blood, weapons, gore or callout text on a reference sheet can immediately suspend the account. Keep references strictly local and build/iterate geometry locally (e.g. [Three.js mockups](threejs-mockups.md) or Blender) before uploading clean, approved game assets.
 
 Use isolated test experiences or verified test adapters for persistent flows; see `validation-loops.md`. A test place within a production experience shares its DataStores.
 

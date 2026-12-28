@@ -1,6 +1,6 @@
 ---
 name: bloxed
-description: Build, debug, review, playtest and ship Roblox experiences. Use for Luau, Roblox Studio and MCP, Rojo, gameplay, DataStores, remotes, UI, assets, Three.js mockups, sound design, environments, performance and live operations.
+description: Build, debug, review, playtest and ship Roblox experiences. Use for Luau, Roblox Studio and MCP, Rojo, gameplay, DataStores, remotes, UI, assets, Blender R15 characters and animations, Three.js mockups, sound design, environments, performance and live operations.
 license: MIT
 ---
 
@@ -23,6 +23,7 @@ Match the request even without a command. Read only the relevant section. Follow
 | `bloxed:feel` | [Movement, combat and camera feedback](references/game-feel.md) |
 | `bloxed:performance` | [Profiling and frame budgets](references/performance-patterns.md) |
 | `bloxed:asset` | [Icons, reference matching, imports and ownership](references/asset-pipeline.md) |
+| `bloxed:character` | [Blender R15 modeling, animation and FBX-to-Roblox export](references/blender-r15.md) |
 | `bloxed:mockup` | [Settle a look in Three.js before building it in Roblox](references/threejs-mockups.md) |
 | `bloxed:sound` | [Sound effects, ambience, mixing and silent or late audio](references/sound-design.md) |
 | `bloxed:visual` | [Diagnose scale, lighting, contact and motion](references/visual-diagnostics.md) |
@@ -43,6 +44,7 @@ For project setup see [tooling](references/tooling-projects.md). For interactive
 - Filter text players write on the server and [limit how often they can change it](references/subsystems.md#player-written-text) before anyone else sees it.
 - Before Studio work, follow the session ownership guide. Verify the target, preserve existing sessions and unsaved work, clean up only your own sessions and verify cleanup.
 - Verify [test isolation](references/validation-loops.md#persistence-loop) before persistence or purchase tests. Never publish or overwrite a place without explicit approval.
+- Never upload reference images, character sheets, concept art or third-party study captures to Roblox—including via `store_image`, `upload_image`, `generate_mesh` (`hintImage`) or Open Cloud. Keep references strictly local and ask before any Roblox cloud upload, since uploads run automated moderation against the signed-in account and can suspend it.
 - For gameplay changes, play the affected journey and replay regressions. Run applicable full coverage for release. Report what passed, failed or remains untested. Keep simulated checks distinct from Studio evidence. Preserve review-only scope.
 
 After editing this skill run `python3 <skill-dir>/scripts/eval_bloxed.py <skill-dir>`.

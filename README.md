@@ -79,6 +79,7 @@ npx skills add leftautomated/bloxed-skills --skill bloxed -g -a codex -y
 - Native-first external service decisions with HttpService, Secrets Store, Open Cloud, and backend/database boundaries
 - Cross-device input actions and filtering for text players write
 - UI/HUD, icons, image assets, animation, VFX, audio, physics, NPCs, teleport, and matchmaking
+- Blender R15 character modeling, rig tiers, scripted animation, moderation-safe shader toggles, and FBX-to-Roblox export
 - Three.js mockups of props, effects and scenes, measured against a reference and checked against Roblox's limits before anything is built
 - Full-game build records, asset provenance and load checks, safe model intake, map production, and first-session/device QA
 - Game feel, input buffering, camera/combat feedback, frame budgets, pooling, spatial queries, and time slicing
@@ -128,6 +129,7 @@ bloxed/
 ├── references/
 │   ├── architecture.md
 │   ├── asset-pipeline.md
+│   ├── blender-r15.md
 │   ├── current-docs.md
 │   ├── game-design.md
 │   ├── gameplay-checks.md
