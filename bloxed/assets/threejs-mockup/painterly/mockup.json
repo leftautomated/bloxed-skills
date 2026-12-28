@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "title": "Sun marker clearing",
+  "kind": "scene",
+  "about": "Painterly 3D Pixel Art. Follow the ochre trail past a mossy sun marker. Watch the scarf, then the sword tip and sparks.",
+  "size": [1152, 648],
+  "seed": 41,
+  "fps": 24,
+  "seconds": 3,
+  "surroundings": "#183852",
+  "shots": {
+    "play": { "fov": 12, "position": [0, 86, 105], "look_at": [0, 1, 0] },
+    "turn": { "fov": 16, "position": [28, 32, 48], "look_at": [1, 2, 0] }
+  },
+  "stills": [0, 1.25, 1.542, 1.875],
+  "clips": ["play"]
+}

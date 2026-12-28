@@ -1,6 +1,6 @@
 ---
 name: bloxed
-description: Build, debug, review, playtest and ship Roblox experiences. Use for Luau, Roblox Studio and MCP, Rojo, gameplay, DataStores, remotes, UI, assets, Blender R15 characters and animations, Three.js mockups, sound design, environments, performance and live operations.
+description: Build, debug, review, playtest and ship Roblox experiences. Use for Luau, Roblox Studio and MCP, Rojo, gameplay, DataStores, remotes, UI, assets, Blender R15 characters and animations, Three.js mockups, Painterly 3D Pixel Art, sound design, environments, performance and live operations.
 license: MIT
 ---
 
@@ -25,6 +25,7 @@ Match the request even without a command. Read only the relevant section. Follow
 | `bloxed:asset` | [Icons, reference matching, imports and ownership](references/asset-pipeline.md) |
 | `bloxed:character` | [Blender R15 modeling, animation and FBX-to-Roblox export](references/blender-r15.md) |
 | `bloxed:mockup` | [Settle a look in Three.js before building it in Roblox](references/threejs-mockups.md) |
+| `bloxed:painterly` | [Painterly 3D Pixel Art on request, from clearing study to Roblox](references/painterly.md) |
 | `bloxed:sound` | [Sound effects, ambience, mixing and silent or late audio](references/sound-design.md) |
 | `bloxed:visual` | [Diagnose scale, lighting, contact and motion](references/visual-diagnostics.md) |
 | `bloxed:world` | [Models, greyboxes and traversal](references/world-building.md) |

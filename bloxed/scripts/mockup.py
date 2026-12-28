@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Mock up a Roblox asset in Three.js, compare it with its reference, then hand over only what Roblox can take.
 
-  new FOLDER [--title T] [--kind prop|effect|scene]   start a mockup from the starter scene
+  new FOLDER [--title T] [--kind prop|effect|scene] [--style painterly]   start a mockup from the starter scene
   serve FOLDER [--port N]                             look at it live in a browser
   render FOLDER [--no-clip] [--software]              draw every shot, write the model and flipbooks, then check them
   compare FOLDER [--reference FILE | --capture FILE]  measure it against the reference, or a Studio capture against it
@@ -56,6 +56,7 @@ THREE_INTEGRITY = "sha512-GaivmqgAanchd5Jcw3qV2BY6HwWjkJsYDIuG7MHFNAiVFqrJJjgUtZ
 
 SCHEMA = 1  # of report.json: raise it when a check needs something an older report does not have
 KINDS = ("prop", "effect", "scene")
+STYLES = ("painterly",)
 NAME = re.compile(r"[a-z0-9][a-z0-9_-]{0,40}")
 PICTURE_KEY = re.compile(r"Texture(?:Content|I[dD])?|Image(?:Content)?|(?:Color|Normal|Roughness|Metalness)Map(?:Content)?|EmissiveMask(?:Content)?|Skybox(?:Bk|Dn|Ft|Lf|Rt|Up)|(?:Sun|Moon)TextureI[dD]")
 PICTURE_FILE = re.compile(r".+\.(?:png|jpe?g|tga|bmp|webp|gif|avif|tiff?|dds|svg)", re.IGNORECASE)
@@ -431,19 +432,26 @@ def judge(report, glb):
 # The mockup folder: mockup.json says what to draw, scene.js draws it, everything else in it is a source too.
 
 
-def new(folder, title=None, kind="prop"):
+def new(folder, title=None, kind=None, style=None):
     folder = Path(folder)
     name = folder.resolve().name  # "." has none of its own
     taken = [name for name in ("mockup.json", "scene.js") if (folder / name).exists()]
     if taken:
         raise Problem(f"{folder} already has a {taken[0]}. Pick another folder.")
+    if style is not None and style not in STYLES:
+        raise Problem(f"style is one of {', '.join(STYLES)}")
+    if style and kind not in (None, "scene"):
+        raise Problem(f"{style} starts a scene. Leave out --kind or use --kind scene.")
+    if kind is None:
+        kind = "scene" if style else "prop"
     if kind not in KINDS:
         raise Problem(f"kind is one of {', '.join(KINDS)}")
     folder.mkdir(parents=True, exist_ok=True)
-    config = json.loads((ASSETS / "starter" / "mockup.json").read_text(encoding="utf-8"))
+    starter = ASSETS / (style or "starter")
+    config = json.loads((starter / "mockup.json").read_text(encoding="utf-8"))
     config.update(title=title or name.replace("-", " ").replace("_", " ").capitalize(), kind=kind)
     (folder / "mockup.json").write_text(json.dumps(config, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    shutil.copyfile(ASSETS / "starter" / "scene.js", folder / "scene.js")
+    shutil.copyfile(starter / "scene.js", folder / "scene.js")
     ignore = folder / ".gitignore"
     own = ignore.read_text(encoding="utf-8") if ignore.is_file() else ""  # the folder may be somebody's project already
     known = {line.strip().strip("/") for line in own.splitlines()}
@@ -1738,7 +1746,8 @@ def main(argv=None):
 
     sub = command("new", "start a mockup from the starter scene")
     sub.add_argument("--title")
-    sub.add_argument("--kind", default="prop", choices=KINDS)
+    sub.add_argument("--kind", choices=KINDS)
+    sub.add_argument("--style", choices=STYLES, help="start a Painterly 3D Pixel Art forest scene")
     sub = command("serve", "look at it live in a browser")
     sub.add_argument("--port", type=int, default=0, help="a fixed port, for a tab you keep open")
     sub.add_argument("--three", help="a three package to use")
@@ -1760,7 +1769,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.command == "new":
-            folder = new(args.folder, args.title, args.kind)
+            folder = new(args.folder, args.title, args.kind, args.style)
             print(f"{folder} is ready. Change scene.js and mockup.json, then: render {folder}")
         elif args.command == "serve":
             def job():  # asked again by every page that opens, so a change to mockup.json shows

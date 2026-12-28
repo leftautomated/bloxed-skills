@@ -26,6 +26,7 @@ ROUTES = {
     "asset": "asset-pipeline.md",
     "character": "blender-r15.md",
     "mockup": "threejs-mockups.md",
+    "painterly": "painterly.md",
     "sound": "sound-design.md",
     "visual": "visual-diagnostics.md",
     "world": "world-building.md",

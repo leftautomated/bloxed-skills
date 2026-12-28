@@ -19,6 +19,8 @@ python3 <skill-dir>/scripts/mockup.py pack shrine --approved "THEIR WORDS"
 
 It needs Python 3.9, any Chromium browser, which stays hidden, and ffmpeg for clips. Three.js comes from the project when it has it. Otherwise it is downloaded once and checked against a pinned hash. `render` and `compare` take `--three FOLDER` and `--browser PATH` to use the ones you name.
 
+For [Painterly 3D Pixel Art](painterly.md), use `new clearing --style painterly` instead of the ordinary starter. The same render and approval steps apply.
+
 ## Order of work
 
 1. **Open the reference.** Put it in `shrine/reference/`, which git leaves out, and name it under `reference` in `mockup.json`. Look at every frame of a clip, not one still. Write down what moves and how fast. Set `seconds` to the length of the clip, because only the time both have is compared.

@@ -8,6 +8,8 @@ Use for terrain, structures, props, procedural construction, generated models, s
 - Test scale with the project's actual avatar rig, allowed avatar sizes, camera, movement/jump settings, and NPC/vehicle dimensions. Do not assume one universal avatar, doorway, or jump size.
 - Use a consistent coordinate convention and meaningful zone/model names. Keep gameplay tags and interaction anchors aligned with the code's contracts.
 
+When the brief asks for [Painterly 3D Pixel Art](painterly.md), keep the tested route and dress the same landmarks in the clearing mockup.
+
 ## Choose The Production Method
 
 - Use parts or deterministic procedural construction for simple geometry and tunable structures.

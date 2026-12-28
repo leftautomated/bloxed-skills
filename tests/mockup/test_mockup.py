@@ -67,6 +67,28 @@ class Folder(unittest.TestCase):
 
 
 class New(Folder):
+    def test_painterly_is_an_opt_in_scene_and_never_replaces_a_draft(self):
+        for style, kind in (("painterly", "prop"), ("painterly", "effect"), ("../stage", "scene")):
+            with self.assertRaises(mockup.Problem):
+                mockup.new(self.folder, kind=kind, style=style)
+            self.assertFalse(self.folder.exists())
+        code, said = self.run_tool("new", self.folder, "--style", "painterly", "--title", "Sun path")
+        self.assertEqual(code, 0, said)
+        config = mockup.load(self.folder)
+        self.assertEqual((config["title"], config["kind"]), ("Sun path", "scene"))
+        self.assertNotIn("reference", config)
+        source = self.folder / "scene.js"
+        source.write_text("edited")
+        with self.assertRaises(mockup.Problem):
+            mockup.new(self.folder, style="painterly")
+        self.assertEqual(source.read_text(), "edited")
+        starter = (mockup.ASSETS / "starter" / "scene.js").read_bytes()
+        for kind in (None, "scene"):
+            other = self.root / (kind or "default")
+            mockup.new(other, kind=kind)
+            self.assertEqual(mockup.load(other)["kind"], kind or "prop")
+            self.assertEqual((other / "scene.js").read_bytes(), starter)
+
     def test_a_new_mockup_can_be_loaded_and_keeps_its_output_out_of_git(self):
         code, said = self.run_tool("new", self.folder, "--title", "Rune stone", "--kind", "prop")
         self.assertEqual(code, 0, said)

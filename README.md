@@ -105,6 +105,8 @@ The agent writes one scene file. The bundled tool draws it, films it, plays it b
 
 It needs Python 3.9, any Chromium browser, and ffmpeg for clips. Nothing is uploaded.
 
+Ask for `bloxed:painterly` to try [Painterly 3D Pixel Art](bloxed/references/painterly.md). Start an editable Three.js forest study with `python3 bloxed/scripts/mockup.py new clearing --style painterly`. Other mockups keep their usual starter.
+
 ## Playtesting
 
 Ask for `bloxed:playtest` or describe the behavior you want tested.
@@ -136,6 +138,7 @@ bloxed/
 │   ├── game-feel.md
 │   ├── observability-external-services.md
 │   ├── performance-patterns.md
+│   ├── painterly.md
 │   ├── playtest.md
 │   ├── playtest-evidence.md
 │   ├── rojo-workflows.md

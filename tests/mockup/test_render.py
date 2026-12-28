@@ -123,6 +123,30 @@ def scene(body, moves=""):
 
 
 class Starter(Page):
+    def test_painterly_grid_stays_in_the_target_but_the_action_crosses(self):
+        mockup.new(self.folder, style="painterly")
+        path = self.folder / "mockup.json"
+        config = json.loads(path.read_text())
+        # Keep a multiple of the three pixel step. Test the same attack from the play camera.
+        path.write_text(json.dumps({**config, "size": [576, 324], "shots": {"play": config["shots"]["play"]}}))
+        report = self.draw()
+        self.assertFalse([row for row in self.rows.values() if row["severity"] == "fail" and not row["ok"]])
+        self.assertTrue(report["repeatable"])
+        self.assertTrue(piece(report, "Stepped silhouettes")["stand_in"])
+        self.assertTrue(piece(report, "Painted trail")["parts"][0]["maps"]["color"])
+        for name in ("Daybreak", "Persimmon scarf", "Sedge 0"):
+            self.assertTrue(piece(report, name)["parts"][0]["motion"]["frames"])
+        for name in ("Sweep", "Sparks"):
+            for part in piece(report, name)["parts"]:
+                ((start, end),) = part["shown"]
+                self.assertTrue(1.25 < start < 1.542 < end < 1.875)
+        # Allow the final one-level dither. A pass mistakenly enabled on both views fails this.
+        def edges(view):
+            width, _, lines = self.pixels(f"stills/play-1.542-{view}.png")
+            return sum(abs(row[x][1] - row[x - 1][1]) > 3 for row in lines for x in range(1, width) if x % 3)
+        self.assertEqual(edges("target"), 0)
+        self.assertGreater(edges("carries"), 1000)
+
     def test_the_starter_renders_and_shows_every_fate(self):
         mockup.new(self.folder, "Rune stone")
         path = self.folder / "mockup.json"
