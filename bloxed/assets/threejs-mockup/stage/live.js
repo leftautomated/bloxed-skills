@@ -7,6 +7,7 @@ import { NAMES, settled, steady } from './render.js'
 import { Stage, VIEWS } from './stage.js'
 
 const FATES = {
+  rig: ['Rigged character', piece => piece.rig.action ? 'Plays ' + piece.rig.action : 'Rest pose'],
   imports: ['Comes over as a file', () => 'Imported as a mesh'],
   flipbook: ['Comes over as a flipbook', ({ book: { columns, rows } }) => `${columns * rows} ${columns * rows === 1 ? 'frame' : 'frames'} for a ParticleEmitter`],
   rebuilt: ['Rebuilt in Studio', ({ as }) => as],

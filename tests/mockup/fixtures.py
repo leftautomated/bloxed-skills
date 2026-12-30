@@ -88,6 +88,22 @@ def glb(meshes, extras=None):
         nodes.append(node)
     document = {"asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": list(range(len(nodes)))}], "nodes": nodes, "meshes": out,
                 "accessors": accessors, "bufferViews": views, "buffers": [{"byteLength": len(blob)}], "materials": materials}
+    if meshes and meshes[0].get("rig"):
+        attrs = out[0]["primitives"][0]["attributes"]
+        count = accessors[attrs["POSITION"]]["count"]
+        accessors[attrs["POSITION"]].update(min=[0, 0, 0], max=[1, 1, 1])
+        attrs["JOINTS_0"] = accessor([(0, 0, 0, 0)] * count, "VEC4", 5123, "H")
+        attrs["WEIGHTS_0"] = accessor([(1, 0, 0, 0)] * count, "VEC4", 5126, "f")
+        nodes[0]["skin"] = 0
+        nodes.append({"name": "Hand"})
+        document["scenes"][0]["nodes"].append(1)
+        document["skins"] = [{"joints": [1]}]
+        times = accessor([0, 1], "SCALAR", 5126, "f")
+        accessors[times].update(min=[0], max=[1])
+        track = accessor([(0, 0, 0), (0, 2, 0)], "VEC3", 5126, "f")
+        document["animations"] = [{"name": "Lift", "samplers": [{"input": times, "output": track}],
+                                   "channels": [{"sampler": 0, "target": {"node": 1, "path": "translation"}}]}]
+        document["buffers"][0]["byteLength"] = len(blob)
     if images:
         document.update(images=images, textures=textures)
     document.update(extras or {})

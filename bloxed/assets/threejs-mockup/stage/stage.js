@@ -80,6 +80,9 @@ export class Stage {
     const update = await scene({ THREE, scene: this.scene, stage: this, camera: this.camera })
     this.update = typeof update === 'function' ? update : () => {}
     for (const { object, fate, set } of this.pieces) if (['imports', 'context'].includes(fate)) this.shadows(object, set?.CastShadow !== false, fate === 'context') // for what was added to a group after it was declared
+    if (this.pieces.some(p => p.fate === 'rig') && this.pieces.filter(p => ['imports', 'rig'].includes(p.fate)).length !== 1) {
+      throw new Error('A rig needs its own model file. Use one rig and no separate mesh imports')
+    }
     this.seek(0)
   }
 
@@ -91,6 +94,41 @@ export class Stage {
     this.add(name, object, 'imports', { set, note, only })
     this.shadows(object, set.CastShadow !== false)
     return object
+  }
+
+  /** Keep one self contained character intact. Rebuilding it as static parts would discard its skin. */
+  async rig(name, file) {
+    if (!/^[a-zA-Z0-9_/-]+\.glb$/.test(file)) throw new Error('Choose a GLB in the mockup folder')
+    const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js')
+    const manager = new THREE.LoadingManager()
+    manager.setURLModifier(url => {
+      if (!url.startsWith('blob:') && !url.startsWith('data:')) throw new Error('Embed all rig textures and buffers in the GLB')
+      return url
+    })
+    const response = await fetch('/mockup/' + file)
+    if (!response.ok) throw new Error('Cannot load ' + file)
+    const { scene, animations } = await new GLTFLoader(manager).parseAsync(await response.arrayBuffer(), '')
+    let skins = 0
+    scene.traverse(child => {
+      if (child.isSkinnedMesh) {
+        skins++
+        child.frustumCulled = false // rest bounds cannot cull a bent limb
+      }
+    })
+    if (!skins) throw new Error('The GLB has no skinned mesh')
+    if (animations.length > 1) throw new Error('Export one action per rig draft')
+    const [clip] = animations
+    if (clip && Math.abs(clip.duration - this.config.seconds) > 0.001) throw new Error('Set seconds to the duration of the rig action: ' + clip.duration)
+    this.add(name, scene, 'rig', { rig: { file, skins, action: clip?.name ?? null, seconds: clip?.duration ?? 0 }, moves: !!clip })
+    if (clip) {
+      const mixer = new THREE.AnimationMixer(scene)
+      const action = mixer.clipAction(clip).play()
+      action.paused = true
+      this.poseRig = t => {
+        action.time = Math.min(t, clip.duration)
+        mixer.update(0)
+      }
+    }
   }
 
   /** An animated effect, baked into a sheet of frames for a ParticleEmitter. The target look shows it as it is. */
@@ -253,6 +291,7 @@ export class Stage {
   /** Put every piece where it is at `t`, seen from `shot`. `eye(camera)` puts the camera somewhere else, and the scene cannot move it from there. */
   seek(t, shot = 'play', eye) {
     const { fov, position, look_at } = this.config.shots[shot]
+    this.poseRig?.(t)
     this.camera.fov = fov
     this.camera.up.set(0, 1, 0)
     this.camera.position.set(...position)

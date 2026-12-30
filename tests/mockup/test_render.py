@@ -393,6 +393,27 @@ class Faults(Page):
 
 
 class Carries(Page):
+    def test_rig_plays_and_crosses_intact(self):
+        self.mock("export default async ({stage}) => { await stage.rig('Glove', 'glove.glb') }", clips=[])
+        path = self.folder / "glove.glb"
+        mesh = {"name": "Glove", "primitives": [fx.box()]}
+        path.write_bytes(fx.glb([mesh]))
+        self.assertIn("no skinned mesh", self.stopped())
+        path.write_bytes(fx.glb([{**mesh, "rig": True}]))
+        report = self.draw()
+        self.assertTrue(report["repeatable"])
+        self.assertEqual(report["pieces"][0]["rig"]["action"], "Lift")
+        self.assertNotEqual(self.pixels("stills/play-0-carries.png")[2], self.pixels("stills/play-0.5-carries.png")[2])
+        with contextlib.redirect_stdout(io.StringIO()):
+            handoff = mockup.pack(self.folder, "fixture")
+        self.assertEqual((handoff / "model.glb").read_bytes(), path.read_bytes())
+        data = json.loads((handoff / "handoff.json").read_text())
+        self.assertEqual(mockup.studio(data)["parts"], [])
+        self.assertIn("Lift", (handoff / "HANDOFF.md").read_text())
+        (self.folder / "out/model.glb").write_bytes(b"changed")
+        with self.assertRaisesRegex(mockup.Problem, "rig changed"):
+            mockup.fresh_report(self.folder)
+
     """What crosses is really what the file holds."""
 
     def test_a_piece_inside_another_is_its_own(self):

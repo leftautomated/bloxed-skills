@@ -578,6 +578,11 @@ def fresh_report(folder):
     changed = sorted(name for name in {*now, *report["sources"]} if now.get(name) != report["sources"].get(name))
     if changed:
         raise Problem(f"{', '.join(changed)} changed since the last render. Render again first.")
+    rig = next((p["rig"] for p in report["pieces"] if p["fate"] == "rig"), None)
+    if rig:
+        model = Path(folder) / "out/model.glb"
+        if not model.is_file() or digest(model) != now.get(rig["file"]):
+            raise Problem("The rendered rig changed. Render again before review")
     path, told = Path(folder) / "out" / "compare" / "numbers.json", load(folder).get("reference") or {}
     numbers, theirs = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None, Path(folder) / (told.get("file") or "")
     if numbers and told.get("file") and (digest(theirs) != numbers["sha256"] if theirs.is_file() else theirs.name != numbers["against"]):
@@ -1002,6 +1007,12 @@ def render(folder, clip=True, software=False, browser=None, three=None):
         clips.close()
         if sources(folder) != before:
             raise Problem("a source changed while it was being drawn. Render again.")
+        for piece in report["pieces"]:
+            if piece["fate"] == "rig":
+                source = piece["rig"]["file"]
+                if source not in before or (out / "model.glb").exists():
+                    raise Problem("The rig needs one local GLB as its only model")
+                shutil.copyfile(folder / source, out / "model.glb")
         report.update(schema=SCHEMA, sources=before, clips=config["clips"], filmed=config["clips"] if filming else [])
         out.mkdir(exist_ok=True)
         (out / "report.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
@@ -1367,7 +1378,8 @@ def studio(data):
     """What build.luau works from: {name, parts, pieces}."""
     model = data["import"] or {"parts": [], "pieces": []}
     told, parts = {part["name"]: part for piece in model["pieces"] for part in piece.get("parts") or []}, []
-    for part in model["parts"]:
+    # Rig bones and weights belong to the imported file. Never anchor its meshes as independent parts.
+    for part in ([] if model.get("rig") else model["parts"]):
         more = told.get(part["name"], {})
         parts.append({"name": part["name"], "size": part["size"], "center": part["center"],
                       "set": {"Anchored": True, **({"Color": hexed(more["color"])} if more.get("color") else {}), **more.get("properties", {})},
@@ -1588,6 +1600,9 @@ def fill(fresh, folder, config, report, glb, rows, approved, ids, answers):
         "target_only": [piece for piece in pieces if piece["fate"] == "target_only"], "context": [piece["name"] for piece in pieces if piece["fate"] == "context"],
         "shots": report["shots"], "to_look_at": [row for row in rows if not row["ok"]],
     }
+    for piece in pieces:
+        if piece["fate"] == "rig":
+            data["import"]["rig"] = piece["rig"]
     known = {name: ids[each] for name, each in marks(fresh).items() if each in ids}
     (fresh / "build.luau").write_text(build_script(data, known, answers), encoding="utf-8")
     motion = motion_script(data)
@@ -1649,6 +1664,11 @@ def handoff_text(data):
             f"Import `{model['file']}` with Scale Unit set to Studs and Creator set to whoever owns the game. It is {' x '.join(number(round(v, 2)) for v in model['size'])} studs, "
             f"in {many(len(model['parts']), 'part')} with {many(sum(part['triangles'] for part in model['parts']), 'triangle')}. Then put it where it belongs. "
             f"In the mockup it reaches from {place(low)} to {place(high)}, so its lowest point is at height {stamp(low[1])}."]))
+    if model.get("rig"):
+        action = model["rig"].get("action")
+        steps.append(("Check the rig", [
+            "Keep the skeleton and weights in model.glb together. Check the bind pose and scale in Studio.",
+            f"Play the embedded action {cell(action)} and verify its timing and deformation. The setup script does not play animations." if action else "This is the rest pose without an animation."]))
     stands = "select the imported model" if model["parts"] else "select the part or model that it belongs to, or nothing to have it at the place's 0, 0, 0"
     by_hand = [f"{piece['name']}, {'an' if piece['as'][0] in 'AEIO' else 'a'} {piece['as']}" for piece in data["rebuild"] if piece["as"] not in MADE | SHARED or piece["as"] == "Beam" and not piece.get("from")]
     steps.append(("Run `build.luau`", [

@@ -66,8 +66,8 @@ function camera(stage, name) {
 }
 
 /** What the report says about a piece. Where it is comes from the scene at 0 s, unless whoever drew it said so. */
-function describe({ name, fate, as, set, note, stand_in, only, lost, blocked, moves = false, motion, shown, strength, parts, sky, lamp, box, place }) {
-  return { name, fate, as, set, note, stand_in, only, lost, blocked, moves, motion, shown, strength, parts, sky, ...(lamp ?? box), ...place }
+function describe({ name, fate, as, set, note, stand_in, only, lost, blocked, rig, moves = false, motion, shown, strength, parts, sky, lamp, box, place }) {
+  return { name, fate, as, set, note, stand_in, only, lost, blocked, rig, moves, motion, shown, strength, parts, sky, ...(lamp ?? box), ...place }
 }
 
 export default async function render({ config, clip }) {
