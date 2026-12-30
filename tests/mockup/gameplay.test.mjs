@@ -74,3 +74,13 @@ test('standalone preview is self contained and all three modes draw and measure'
     assert.equal(metrics(frame,mode).length,5);
   }
 });
+
+test('a counted jump still fails on a low apex, early return or short landing', () => {
+  for (const mode of ['landing','ledge']) for (const field of ['peak','airMs','landingX']) {
+    const runs = plan().map(simulate);
+    runs[0].arcs[mode][field] *= 0.51;
+    assert.deepEqual(check(runs).map(r=>r.field), ['arcs.'+mode+'.'+field]);
+    delete runs[0].arcs[mode][field];
+    assert.equal(check(runs).length, 1);
+  }
+});

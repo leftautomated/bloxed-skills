@@ -9,3 +9,8 @@ export type Frame = { t: number; x: number; y: number; camera: number; shakePx: 
 export function replay(settings: Settings, mode: Mode, fps: number, hitch: boolean): Frame[];
 export function draw(canvas: HTMLCanvasElement, frame: Frame, mode: Mode, ink: { text: string; actor: string; back: string }): void;
 export function metrics(frame: Frame, mode: Mode): string[];
+export function trajectory(frames: Frame[]): { peak: number; airMs: number; landingX: number } | null;
+export type Course = { fps: number; hitch: boolean };
+export function plan(): Course[];
+export function simulate(course: Course): Record<string, unknown>;
+export function check(runs: unknown[]): {fps:number; hitch:boolean; field:string; observed:unknown; expected:unknown; tolerance?:number}[];

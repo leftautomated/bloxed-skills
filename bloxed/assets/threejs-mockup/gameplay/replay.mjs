@@ -87,6 +87,18 @@ function intersects(x, velocity, from, to, low, high) {
   return Math.min(a, b) <= high && Math.max(a, b) >= low;
 }
 
+// Sample from takeoff, excluding the approach fall. The ledge jump starts below the platform.
+export function trajectory(frames) {
+  const start = frames.findIndex(f => f.jump !== null);
+  if (start < 0) return null;
+  let peak = -Infinity;
+  for (const f of frames.slice(start)) {
+    peak = Math.max(peak, f.y);
+    if (peak > 0 && f.y <= 0) return {peak, airMs: f.t - f.jump, landingX: f.x};
+  }
+  return null;
+}
+
 export function simulate(course) {
   const {fps, hitch, offsets, times, shots, swing} = course;
   const tuning = {...defaults, buffer: course.window, grace: course.window, ramp: course.ramp, shake: course.shakePx, stop: course.hitStop};
@@ -95,6 +107,8 @@ export function simulate(course) {
     const frames = replay(tuning, mode, fps, hitch, offset);
     return frames.filter((f, i) => f.jump !== null && frames[i - 1]?.jump === null).length;
   });
+  const arcs = Object.fromEntries(['landing', 'ledge'].map(mode =>
+    [mode, trajectory(replay(tuning, mode, fps, hitch, offsets[0]))]));
   const frames = replay(tuning, 'impact', fps, hitch);
   const damage = new Set();
   for (const [from, to] of steps) {
@@ -104,7 +118,7 @@ export function simulate(course) {
       if (intersects(target.x, target.velocity, a, b, -swing.reach, swing.reach)) damage.add(target.id);
     }
   }
-  return {fps, hitch, landing: jumps('landing'), ledge: jumps('ledge'),
+  return {fps, hitch, arcs, landing: jumps('landing'), ledge: jumps('ledge'),
     travel: course.travelAt.map(t => frames.find(f => f.t === t).x),
     driftPx: frames.at(-1).shakePx, peakPx: Math.max(...frames.map(f => Math.abs(f.shakePx))),
     hits: shots.map(({speed, wall, thickness}) => steps.some(([a, b]) => intersects(0, speed, a, b, wall, wall + thickness))),
@@ -123,6 +137,16 @@ export function check(runs) {
     for (const [field, expected] of Object.entries({landing: [1, 0], ledge: [1, 0], hits: [true, true, true], damage: ['crossing', 'held']})) {
       const got = field === 'damage' && Array.isArray(run.damage) ? [...run.damage].sort() : run[field];
       require(JSON.stringify(got) === JSON.stringify(expected), field, expected);
+    }
+    // Reference roots of the ballistic curve in ms. Ground contact is sampled on the next update.
+    for (const [mode, peak, air, launch] of [['landing', 2.7222, 777.778, 500], ['ledge', 2.5458, 764.965, 599]]) {
+      const flight = run.arcs?.[mode];
+      const ground = Math.ceil((launch + air) * fps / 1000) * 1000 / fps;
+      for (const [key, expected, tolerance] of [['peak', peak, 0.02], ['airMs', ground - launch, 1], ['landingX', (ground - 80) * 0.008, 0.02]]) {
+        const observed = flight?.[key];
+        if (!Number.isFinite(observed) || Math.abs(observed - expected) > tolerance)
+          findings.push({fps, hitch, field: 'arcs.' + mode + '.' + key, expected, tolerance, observed: observed ?? null});
+      }
     }
     const travel = [0.25, 2.56, 10.96];
     require(Array.isArray(run.travel) && run.travel.length === 3 && travel.every((x, i) =>
