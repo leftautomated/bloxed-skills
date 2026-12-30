@@ -578,7 +578,7 @@ def fresh_report(folder):
     changed = sorted(name for name in {*now, *report["sources"]} if now.get(name) != report["sources"].get(name))
     if changed:
         raise Problem(f"{', '.join(changed)} changed since the last render. Render again first.")
-    rig = next((p["rig"] for p in report["pieces"] if p["fate"] == "rig"), None)
+    rig = next((p["rig"] for p in report.get("pieces", []) if p["fate"] == "rig"), None)
     if rig:
         model = Path(folder) / "out/model.glb"
         if not model.is_file() or digest(model) != now.get(rig["file"]):

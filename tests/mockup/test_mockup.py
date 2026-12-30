@@ -195,6 +195,14 @@ class Load(Folder):
 
 
 class Sources(Folder):
+    def test_still_only_reports_can_be_checked_without_a_model(self):
+        self.rendered()
+        path = self.folder / "out" / "report.json"
+        report = json.loads(path.read_text())
+        del report["pieces"]
+        path.write_text(json.dumps(report))
+        self.assertEqual(mockup.fresh_report(self.folder)["sources"], report["sources"])
+
     def test_a_change_to_any_source_makes_the_render_stale(self):
         self.rendered()
         mockup.fresh_report(self.folder)
