@@ -42,6 +42,24 @@ Use for HUDs, menus, onboarding, shop UI, inventory, mobile controls, controller
 - Respect safe areas.
 - For ViewportFrame previews, verify actual supported visual features before relying on particles, beams, trails, or lighting assumptions.
 
+### Player-facing actions
+
+Trace the control through its client handler and the server decision. Check the actual price and currency, affected items, saved progress, recipient and recovery options where relevant. If you only have a mockup, flag unknown consequences in the review. Keep authored strings and localization keys intact during a design import unless copy changes are in scope.
+
+Write the action and its target first. Hide the description and ask what a player could still misunderstand. Show the missing consequence before they commit. Keep localized values, plural forms, input hints and accessible names in sync.
+
+| When the game does this | What the player should see |
+| --- | --- |
+| Opens a purchase prompt or spends coins immediately | Use “Review purchase” for the prompt or “Buy for 250 coins” for a direct purchase at that price. Read the current price from the offer. |
+| Waits for a grant | Show “Confirming purchase” while pending. Show the item as owned only after the server confirms the grant. |
+| Removes an item from a slot | Use “Unequip” if the player keeps it. For permanent deletion, name the item and explain the loss. |
+| Sends a trade offer | Use “Send offer” and name the recipient. At final acceptance, show both sides and whether the trade can be reversed. |
+| Enters a queue | Use “Find a match” and show the search state until a match is assigned. |
+| Leaves a round or respawns | Warn about the specific unbanked rewards, checkpoint progress or items the player will lose. Omit the warning when those survive. |
+| Finds no inventory results | Distinguish an empty inventory from a filter with no matches, a pending load and a failed request. Offer only recovery actions the game supports. |
+
+Test paired cases with a fixture or isolated test adapter. Change one fact, such as whether leaving forfeits the round reward. Check the visible choice, trigger it and compare the resulting balance or inventory with the promise. Exercise a delayed or rejected reply too. On a small screen, check that a long item name or localized price cannot hide the consequence. Report any mismatch with the observed state and the handler that establishes it.
+
 ## Player-written Text
 
 Use for pet names, signs, titles, boards and any other text players type that others can see. Roblox can limit or remove a game that skips this.

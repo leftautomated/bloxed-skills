@@ -23,6 +23,7 @@ Return JSON with a descriptive `source` (build, driver and evidence location) an
 | Observations | Inputs and checks |
 |---|---|
 | `landing`, `ledge` | Two counts each. Hold a single press 99 then 101 ms before touching down or after leaving a ledge at 500 ms. For this 100 ms window expect one action then zero. Count through release, including any accidental repeat. |
+| `arcs.landing`, `arcs.ledge` | For the successful 99 ms press, record `peak` (maximum sampled height above platform level from takeoff), `airMs` (takeoff to first grounded sample) and `landingX` (position at that sample). Use launch times 500 and 599 ms, vertical speed 14 studs per second, gravity 36 studs per second squared and the travel ramp without hit stop. On the ledge include the preceding 99 ms of free fall. Allow 0.02 stud and 1 ms. |
 | `travel` | Position at 100, 400 and 2000 ms. Start at rest, accelerate linearly to 8 over 160 ms. Freeze travel for 60 ms at 830 ms and release at 1450 ms of movement time. Tolerance is 0.02 stud. |
 | `peakPx`, `driftPx` | Peak magnitude and final offset of the impact shake against the unshaken camera. Apply a 4 px shake at contact. Check the aim ray independently. |
 | `hits` | One boolean per speed, in order. Fire from zero toward a stationary thin wall. Record the first server contact for each shot. |

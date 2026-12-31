@@ -132,7 +132,8 @@ def check_metadata(skill_dir: Path, skill_md: str) -> list[Result]:
 
 
 def check_router_and_refs(skill_dir: Path, skill_md: str) -> list[Result]:
-    checks = []
+    checks = [result("studio.launcher", (skill_dir / "scripts" / "studio-background.swift").is_file(),
+                     "disposable Studio launcher is bundled with the skill")]
     rows = re.findall(r"^\|\s*`bloxed:([\w-]+)`\s*\|[^|]*?\]\(references/([^)]+)\)", skill_md, re.M)
     for intent, target in ROUTES.items():
         destinations = [path for command, path in rows if command == intent]

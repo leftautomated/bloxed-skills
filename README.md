@@ -119,6 +119,8 @@ For a smaller change, the skill targets the affected journey. It records failed,
 
 For a player choice, add `--interaction gate` to the helper's `plan` command. The [interaction guide](bloxed/references/playtest-evidence.md) shows how to compare taking the action, passing it by and recovering after a mistake.
 
+On Mac, the bundled [background launcher](bloxed/references/studio-mcp.md#disposable-studio-tests-on-mac) opens a temporary copy for MCP playtests. The agent finishes that session without a save prompt and verifies that the editor exited. This requires Swift command line tools and a signed in Studio installation.
+
 The [Studio cleanup workflow](bloxed/references/studio-mcp.md#studio-session-ownership) reuses an editor across cases and preserves existing sessions. Studio drivers must support inventory and targeted cleanup. The runner checks the before and after inventories and rejects unresolved cleanup. It never kills Studio processes itself.
 
 ## Structure
@@ -154,7 +156,8 @@ bloxed/
     ├── bloxed_doctor.py
     ├── eval_bloxed.py
     ├── mockup.py
-    └── playtest.py
+    ├── playtest.py
+    └── studio-background.swift
 ```
 
 ## Verify

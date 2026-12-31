@@ -4,7 +4,7 @@ Use this guide when modeling, rigging, animating, or exporting Roblox R15 charac
 
 ## Start From An Authentic R15 Foundation
 
-Never freehand-sculpt R15 proportions from scratch. Start from a verified blocky Roblox R15 base rig (such as MrXen0 R15 v1.1 at exact 2-stud torso, 1-stud limb, and 5-stud total height proportions) and keep its 15 native body meshes, bone hierarchy, rest-pose transforms, constraints, drivers, and `RigAttachment` frames intact.
+For equipment, obtain the actual target wearer first. A lab block mannequin, a platform avatar and an experience-specific rig can all have 15 body parts and different dimensions. Record the supported bodies, scale range, axes, rest transforms, native meshes, constraints, drivers and paired `RigAttachment` frames. Keep an unmodified copy for comparison. If designing a replacement body, follow [character body specifications](https://create.roblox.com/docs/avatar/character-bodies/specifications) for the intended use.
 
 - **Mount extras cleanly**: Parent helmets, layered tailoring, armor, and weapons to bone-parented mount empties (preserving tail-frame rest-space transforms) rather than altering native bone pivots or merging extra geometry into the 15 stock body meshes. When replacing a head with a full helmet, hide the native `Head` mesh (`hide_viewport` / `hide_render`) instead of deleting it or moving the `Head` bone.
 - **Keep headless runs deterministic**: Disable optional bundled rig UI autorun scripts (`for txt in bpy.data.texts: txt.use_module = False`) and avoid external library links in saved handoff `.blend` files.
@@ -14,9 +14,23 @@ Never freehand-sculpt R15 proportions from scratch. Start from a verified blocky
 
 | Tier | When to use | Structure |
 |---|---|---|
-| Standard blocky R15 | Humanoids, players, and humanoid hybrids | Exact blocky R15 proportions (`BodyTypeScale = 0`), 15 native `MeshPart` body parts, standard `Motor6D` joints, and modular accessories on standard R15 attachments |
+| Standard blocky R15 | Humanoids, players, and humanoid hybrids | 15 native body parts, the target rig’s actual joints, and modular accessories on appropriate attachments |
 | R15 + extra appendages | Multi-limbed bosses, winged/tailed humanoids, mechanical arms, or articulated coats | Standard R15 core for locomotion and animation compatibility, plus extra `MeshPart` or skinned `Bone` chains parented to the appropriate R15 bone |
 | Full custom skinned mesh | Non-humanoid creatures, quadrupeds, or monsters that do not map to R15 anatomy | Custom `MeshPart` hierarchy with skinned `Bone` armature and bespoke animation tracks |
+
+## Build wearable hard armor
+
+1. **Prove the fit before detailing.** Show the wearer alone, one closed shell, then the same shell open. Compare outer spans to the wearer along each aligned axis in the same units. A smaller span rules out complete enclosure on that axis. A larger span can hide clipping around the inner rim. Cut a section through the tight spot and inspect the inside surface and padding. For partial plates check only the intended coverage.
+2. **Give each rigid piece one parent.** Keep soft material at joints. Separate upper arm, forearm and hand plates so the elbow and wrist remain free. Split rigid panels at real moving seams. Seat the helmet on the head and move the faceplate relative to the helmet. Give the mask enough outward travel to clear the nose before rotating it up. Keep dimensions fixed through opening and closing. Reserve skin weights across multiple bones for flexible material.
+3. **Choose the Studio path.** For a static rigid accessory use the [Accessory Fitting Tool](https://create.roblox.com/docs/avatar/accessory-fitting-tool) to try bodies, other accessories and animations. For game equipment fit each segment separately using a dedicated mount. Use one animated joint per independently moving subassembly and avoid a second weld across that same hinge. A Blender parent or fitting preview alone does not implement an equip action.
+4. **Check actual joints.** Upgraded R15 avatars use [AnimationConstraint](https://create.roblox.com/docs/reference/engine/classes/AnimationConstraint). Saved rigs can use [Motor6D](https://create.roblox.com/docs/reference/engine/classes/Motor6D). Inspect the instance class, preserve the avatar’s rig attachments and drive pose offsets through `Transform` where appropriate. Keep equipment pivots separate.
+5. **Exercise the transitions.** Check intermediate frames of a neck turn, overhead reach, deep elbow bend, crouch and the signature move from the gameplay camera. Watch for drifting seams, buried emitters and plates passing through the wearer. Interrupt a close, swap gear twice, unequip and respawn. Restore the original visibility of body parts, hair, decals and accessories. Remove only the equipment’s own effects. Check the remote player's view.
+
+### Walkthroughs
+
+- Roblox Creators, [custom R15](https://www.youtube.com/watch?v=FR1RiVpoMeM&t=2217s) covers setup and export at 36:57, [import](https://www.youtube.com/watch?v=FR1RiVpoMeM&t=3013s) at 50:13 and [testing](https://www.youtube.com/watch?v=FR1RiVpoMeM&t=3840s) at 1:04:00.
+- Roblox Creators, [rigid accessory](https://www.youtube.com/watch?v=Eed29gV0hLA&t=500s) covers export at 8:20, conversion at 9:05 and [fit testing](https://www.youtube.com/watch?v=Eed29gV0hLA&t=609s) at 10:09. Stop before upload for local work.
+- [Joshy’s advanced rig walkthrough](https://www.youtube.com/watch?v=nmJtH4a5xPQ&t=525s) covers limb separation and attachment parenting for an articulated hand. Use this path when the fingers need independent motion.
 
 ## Scripting Animations On Complex Blender R15 Rigs
 
@@ -41,8 +55,8 @@ Complex Blender R15 control rigs rely on custom-property drivers to blend betwee
 
 ## FBX-To-Roblox Handoff
 
-1. **Bake animation onto the 15 R15 deform bones**: Bake the control-rig motion to the 15 R15 deform/`Motor6D` bones (plus any tier-2 appendage bones) and export `.fbx` with deform bones only—exclude helper, IK, FK, pole, and `MCH_*` control bones so Roblox Studio imports a clean skeleton and `KeyframeSequence`.
-2. **Preserve scale, facing, and attachment frames**: Confirm Roblox stud scale (5-stud R15 height) and forward orientation on Studio import. Keep modular helmets, armor, and weapons aligned to standard R15 `Attachment` frames (`RigAttachment`, hat/grip/forearm mounts) so runtime equipment swaps cleanly via `RigidConstraint` or `Motor6D` without drifting or fighting the rig.
+1. **Bake control motion** onto the target deform skeleton, including any intended extra chains. Exclude IK, FK, pole and mechanism controls from the delivery skeleton. Keep an editable source. Check the imported track targets and hierarchy in Studio.
+2. **Preserve scale, facing and attachments.** Compare the imported dimensions, axes and attachment frames with the recorded wearer. Verify each mounted item at rest and in motion.
 3. **Translate Cycles VFX to Roblox-native runtime effects**: Swept Cycles slash ribbons, spark cone meshes, shockwave tori, and impact flash lights are local look-dev and timing references only—never bake temporary VFX meshes into the exported character. Rebuild them in Roblox with `Beam`, `Trail`, `ParticleEmitter`, and `PointLight` (using [Three.js mockups](threejs-mockups.md) when tuning visual parity against Roblox limits).
 4. **Drive damage on the server, not from animation frames**: Use animation markers for presentation cues only (VFX, SFX, hit-stop) and bind actual combat hits to server-validated windows and spatial queries per [combat contact and fast objects](game-feel.md#combat-contact-and-fast-objects).
 

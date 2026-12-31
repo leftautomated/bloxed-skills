@@ -18,13 +18,29 @@ Confirm the selected Studio session, place/experience, edit or play state, and s
 
 ## Studio session ownership
 
-Apply this to every Studio task, including one-off inspections, builds and sync work.
+Apply this to every Studio task, including one-off inspections, builds and sync work. Keep Studio in the background unless the user explicitly requests focus. Pass this preference to agents working on the task. Leave the user's own window changes alone.
+
+Use Studio MCP for play, input and viewport captures. For Mac recordings outside MCP, target only the verified Studio window with ScreenCaptureKit. Never activate or raise the editor for capture, input, retries or cleanup. Skip helpers that set `AXFrontmost` or use `AXRaise`. If capture is stale or blocked, try another background method or report what remains unverified.
 
 1. **Inventory before launching.** List connected Studios and, where available, read the local editor and test process list without taking focus. Record a stable window or process identity with start time, place or file, edit/play state and any existing clients. Distinguish editors from MCP helpers, launchers and the Roblox player. A missing connection is not proof a window is gone.
 2. **Reuse one editor for the target.** Reuse the matching idle editor when safe. Leave unrelated places and existing play sessions alone. Do not open an editor per case, persona, retry or reconnect. Serialize launches. After a timeout or lost connection, re-list and wait a bounded time for the original launch before considering another. If its identity is unresolved, stop launching. Use extra server and client windows only for a specific multiplayer case and release them before moving on.
 3. **Record ownership as you go.** Before launching, write the run ID and intended target to a local run log outside synced folders. Record each successful launch handle, stable identity, temporary place, play session and test client as soon as known. Recheck identity after mode or place transitions. A new inventory entry, matching title, PID alone or transient MCP ID cannot establish ownership. Never claim another agent's resources.
-4. **Clean up on success, error, cancellation and timeout.** In a finally block, stop only play you started, release test clients and servers and restore simulation settings. Return a borrowed editor to its initial state. Close disposable places and then gracefully close each editor window you launched solely for the task, unless the user requested it stay open. Closing a place can leave an empty editor. Verify the actual window is gone. Never quit the whole app, kill by name, dismiss a save prompt, save or discard changes just to clean up. If work is unsaved, ownership changed or safe targeted closing is unavailable, leave the window intact and report it.
+4. **Clean up on success, error, cancellation and timeout.** In a finally block, stop only play you started, release test clients and servers and restore simulation settings. Return a borrowed editor to its initial state. For a new local test editor on Mac, use the [disposable session workflow](#disposable-studio-tests-on-mac) below from launch through exit. For other editors you launched solely for the task, close each one gracefully unless the user requested it stay open. Closing a place can leave an empty editor. Never quit all of Studio, kill by name, dismiss a save prompt or save or discard user work to clean up. If ownership changes, a person takes over, work may be lost or targeted closure is unavailable, leave the editor intact and report it.
 5. **Verify and recover.** Re-list windows and play state after cleanup. Compare identities and states with the original inventory and report anything still open, why and the next safe action. Treat unexpected changes as unresolved, never as permission to close them. On resume after a hard interruption, reconcile the last local run record before launching again. Only finish cleanup for an inactive run with positively matched ownership and no subsequent user work. Keep the record until verified.
+
+### Disposable Studio tests on Mac
+
+Use this for local tests with built-in Studio MCP and Swift command line tools. The launcher creates a private temporary copy and removes it after Studio exits. Keep lasting edits in source. A copy can still run game scripts and reach live services. Check [test isolation](validation-loops.md#persistence-loop) before play. Use a borrowed editor for work that must remain in the user's open place.
+
+1. Complete the inventory and run log above. Follow the project's busy guard if present. Set `skill_dir` to the directory containing this skill's `SKILL.md` and `place` to the absolute local place path. Run the command below in a tool session that can stay open while you work.
+
+   ```sh
+   swift "$skill_dir/scripts/studio-background.swift" --session "$place"
+   ```
+
+2. Record the printed PID, process start time, copy path and finish snippet. Match the unique copy filename in `list_roblox_studios` and use its `studio_id`. Verify the mode before each transition. Reuse the same editor across cases.
+3. In cleanup, stop only the playtest you started. Confirm the same process, same local copy, continued ownership and **Edit** mode. Run the exact finish snippet via `execute_luau` targeting Edit. You can recover it from `finish.luau` beside that run's copy. Skip `save_place` and `close_place`. The latter can prompt to save and leave the start page open.
+4. The snippet signals a session-specific event in ServerStorage. Studio's [RunScript task](https://create.roblox.com/docs/studio/cli#run-a-script) ends and Studio exits without saving the copy. Wait for the launcher to confirm exit and removal. Verify that the PID and window are gone and recheck MCP. If the snippet fails or the launcher disconnects, reconcile the original inventory before retrying. Never use another session's finish snippet.
 
 ## Safety Boundaries
 

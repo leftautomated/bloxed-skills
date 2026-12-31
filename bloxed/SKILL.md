@@ -39,11 +39,13 @@ Match the request even without a command. Read only the relevant section. Follow
 
 For project setup see [tooling](references/tooling-projects.md). For interactive choices compare [intended, alternative and recovery paths](references/playtest-evidence.md).
 
+For generated or existing Roblox interfaces, [check what players expect each action to do](references/subsystems.md#player-facing-actions) when building or reviewing the UI.
+
 ## Boundaries
 
 - Clients express intent. Servers validate and own consequential state, rewards, inventory and purchases. Prefer Roblox services and keep secrets on the server.
 - Filter text players write on the server and [limit how often they can change it](references/subsystems.md#player-written-text) before anyone else sees it.
-- Before Studio work, follow the session ownership guide. Verify the target, preserve existing sessions and unsaved work, clean up only your own sessions and verify cleanup.
+- Before Studio work, follow [Studio session ownership](references/studio-mcp.md#studio-session-ownership). Keep Studio in the background unless the user requests focus. For a new disposable Mac test, use the bundled [background launcher](references/studio-mcp.md#disposable-studio-tests-on-mac). Preserve borrowed editors and unsaved work. Verify that every editor you launched for testing exits.
 - Verify [test isolation](references/validation-loops.md#persistence-loop) before persistence or purchase tests. Never publish or overwrite a place without explicit approval.
 - Never upload reference images, character sheets, concept art or third-party study captures to Roblox—including via `store_image`, `upload_image`, `generate_mesh` (`hintImage`) or Open Cloud. Keep references strictly local and ask before any Roblox cloud upload, since uploads run automated moderation against the signed-in account and can suspend it.
 - For gameplay changes, play the affected journey and replay regressions. Run applicable full coverage for release. Report what passed, failed or remains untested. Keep simulated checks distinct from Studio evidence. Preserve review-only scope.
