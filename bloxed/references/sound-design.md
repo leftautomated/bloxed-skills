@@ -22,7 +22,8 @@ Pick one palette of materials for the game and hold every cue to it. The most fr
 
 ## Get the takes
 
-- **Creator Store:** search by thing and action (`pebble impact`), not by job (`mining sound`). Copy the asset ID; clicking the result inserts a legacy `Sound`. Take variants from one pack so they match. Never invent an ID; leave the slot empty and list it as missing.
+- **Project audio:** start with the approved library. Leave missing IDs empty and list the gaps.
+- **Creator Store:** only when the user requests outside sourcing, follow [external asset review](asset-pipeline.md#external-asset-review). Search read-only by thing and action (`pebble impact`). Avoid clicking results that insert a `Sound`. Prefer variants from one pack.
 - **Record or generate:** ask for one event per file. Give the cue sheet's material, size, distance, layers and length, then what to leave out: "one small pebble struck by a wooden mallet, close and dry, soft attack, 0.2 seconds, no ring, no music, no voice". Record the tool, plan terms and prompt.
 - Audio taken from another game, film or video never ships, even as a layer or a placeholder.
 - Prefer mono for 3D cues. Repeated cues also get small random changes, about ±5% speed and ±1.5 dB, and never the same take twice in a row. Keep tuned notes in key with the music.
@@ -142,7 +143,7 @@ Check these on a player's client in the published game, not only in Studio.
 
 | Symptom | Likely cause | Confirm, then fix |
 |---|---|---|
-| Works for the uploader, silent for others | The game lacks permission for the audio, or it is still in moderation | Look for a load error and `IsReady` false on another account. Grant the game access; this cannot be undone. Avoid Open Use as a quick fix because it is also permanent. |
+| Works for the uploader, silent for others | The game lacks permission for the audio, or it is still in moderation | Check load errors and `IsReady` on another account. Report missing access. Explain permanent effects and require [explicit approval](studio-mcp.md#safety-boundaries) for the exact asset and experience before granting access. Never switch to Open Use to fix playback. |
 | 3D silent, 2D fine | No listener, or its `AudioInteractionGroup` differs | `emitter:GetInteractingListeners()` is empty. Set up the listener. |
 | `IsPlaying` true, nothing heard | Missing `Wire`, or a fader at 0 | Follow the wires to the output. |
 | Late by the same amount every time | Quiet lead-in inside the file | Measure the loudest moment, or use `GetWaveformAsync`. Trim it. |
@@ -150,7 +151,7 @@ Check these on a player's client in the published game, not only in Studio.
 | Own cue pans as the camera turns | It plays through an emitter | Wire it straight to the 2D bus. |
 | Distorts when busy | `Volume` above 1, or stacked copies | Count plays per event. Play one per event, lower it and cap voices. |
 
-A trimmed file is a new asset, so grant the game permission again.
+A trimmed file is a new asset. Recheck its permissions and obtain approval for any new grant.
 
 ## Before calling it done
 

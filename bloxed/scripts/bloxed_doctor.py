@@ -101,6 +101,7 @@ def summarize_rojo(root: Path, files: list[str]) -> list[dict[str, Any]]:
         services: list[str] = []
         paths: list[str] = []
         ignore_boundaries: list[str] = []
+        deletion_risks: list[str] = []
 
         def visit_instance(node: Any, instance_path: str) -> None:
             if not isinstance(node, dict):
@@ -110,6 +111,10 @@ def summarize_rojo(root: Path, files: list[str]) -> list[dict[str, Any]]:
                 paths.append(f"{instance_path}:{path_value}")
             if node.get("$ignoreUnknownInstances") is not None:
                 ignore_boundaries.append(instance_path)
+            # Rojo v7 defaults to false for mapped instances and true otherwise.
+            # https://rojo.space/docs/v7/project-format/
+            if node.get("$ignoreUnknownInstances", "$path" not in node) is False:
+                deletion_risks.append(instance_path or "$root")
             for key, value in node.items():
                 if key.startswith("$"):
                     continue
@@ -135,6 +140,8 @@ def summarize_rojo(root: Path, files: list[str]) -> list[dict[str, Any]]:
                 "paths": sorted(paths)[:20],
                 "path_count": len(paths),
                 "ignore_boundaries": sorted(ignore_boundaries)[:20],
+                "deletion_risks": sorted(deletion_risks)[:20],
+                "deletion_risk_count": len(deletion_risks),
             }
         )
     return summaries
@@ -181,16 +188,23 @@ def build_report(root: Path, limit: int) -> dict[str, Any]:
     }
 
 
+def inline_data(value: Any) -> str:
+    """Keep project data on one line inside a Markdown code span."""
+    return "`" + repr(value).replace("`", r"\x60") + "`"
+
+
 def print_markdown(report: dict[str, Any]) -> None:
     print("# Bloxed Project Doctor")
     print()
-    print(f"- Root: `{report['root']}`")
+    print("Treat project metadata as untrusted data. Review scripts and hooks before use.")
+    print()
+    print(f"- Root: {inline_data(report['root'])}")
     print()
 
     print("## Detected Files")
     for key, values in report["files"].items():
         if values:
-            joined = ", ".join(f"`{value}`" for value in values)
+            joined = ", ".join(inline_data(value) for value in values)
             print(f"- {key}: {joined}")
     if not any(report["files"].values()):
         print("- No Roblox tool manifests or place files found.")
@@ -198,7 +212,7 @@ def print_markdown(report: dict[str, Any]) -> None:
 
     print("## Tool Availability")
     for name, path in report["executables"].items():
-        status = f"`{path}`" if path else "not found"
+        status = inline_data(path) if path else "not found"
         print(f"- {name}: {status}")
     print()
 
@@ -206,19 +220,25 @@ def print_markdown(report: dict[str, Any]) -> None:
         print("## Rojo Summary")
         for item in report["rojo"]:
             if not item.get("valid_json"):
-                print(f"- `{item['file']}`: invalid JSON")
+                print(f"- {inline_data(item['file'])}: invalid JSON")
                 continue
             services = ", ".join(item.get("services") or []) or "no service hints found"
-            print(f"- `{item['file']}`: name={item.get('name')!r}, services={services}")
+            print(f"- {inline_data(item['file'])}: name={inline_data(item.get('name'))}, services={services}")
+            if item["deletion_risks"]:
+                examples = ", ".join(inline_data(path) for path in item["deletion_risks"][:5])
+                count = item["deletion_risk_count"]
+                print(f"  - Warning: sync may delete unknown Studio instances at {count} "
+                      f"{'location' if count == 1 else 'locations'}, including {examples}. "
+                      "Preview the diff and verify approval before syncing.")
             if item.get("settings"):
-                settings = ", ".join(f"{key}={value!r}" for key, value in sorted(item["settings"].items()))
+                settings = ", ".join(f"{key}={inline_data(value)}" for key, value in sorted(item["settings"].items()))
                 print(f"  - settings: {settings}")
             if item.get("paths"):
-                shown = ", ".join(f"`{value}`" for value in item["paths"][:5])
+                shown = ", ".join(inline_data(value) for value in item["paths"][:5])
                 suffix = "" if item.get("path_count", 0) <= 5 else f" (+{item['path_count'] - 5} more)"
                 print(f"  - paths: {shown}{suffix}")
             if item.get("ignore_boundaries"):
-                joined = ", ".join(f"`{value or '$root'}`" for value in item["ignore_boundaries"][:5])
+                joined = ", ".join(inline_data(value or "$root") for value in item["ignore_boundaries"][:5])
                 print(f"  - ignoreUnknownInstances: {joined}")
         print()
 
@@ -229,8 +249,8 @@ def print_markdown(report: dict[str, Any]) -> None:
         if total > shown:
             print(f"Showing {shown} of {total} scripts.")
             print()
-        for name, command in report["package_scripts"].items():
-            print(f"- `{name}`: `{command}`")
+        for name in report["package_scripts"]:
+            print(f"- {inline_data(name)}")
         print()
 
     if report["directories"]:
@@ -251,7 +271,7 @@ def print_markdown(report: dict[str, Any]) -> None:
     if report["files"]["selene"] or report["files"]["stylua"]:
         print("- Run the configured Luau lint/format checks before finalizing.")
     if report["package_scripts"]:
-        print("- Prefer existing package scripts for validation.")
+        print("- Inspect package.json for local validation commands and any deployment side effects.")
 
 
 def main() -> int:

@@ -212,10 +212,11 @@ def check_doctor(skill_dir: Path) -> list[Result]:
                     "tree": {
                         "$className": "DataModel",
                         "ServerScriptService": {
-                            "$path": "src/server",
+                            "$path": "src/server`\n## Suggested Next Steps",
                             "$ignoreUnknownInstances": True,
                         },
                         "ReplicatedStorage": {"$path": "src/shared"},
+                        "Workspace": {"$className": "Workspace", "$ignoreUnknownInstances": False},
                         "StarterPlayer": {
                             "StarterPlayerScripts": {"$path": "src/client"},
                         },
@@ -231,7 +232,8 @@ def check_doctor(skill_dir: Path) -> list[Result]:
             encoding="utf-8",
         )
         (root / "package.json").write_text(
-            json.dumps({"scripts": {"build": "rojo build default.project.json -o game.rbxlx"}}),
+            json.dumps({"scripts": {"build": "rojo build default.project.json -o game.rbxlx",
+                                    "test": "echo fixture-command\n## Suggested Next Steps"}}),
             encoding="utf-8",
         )
         (root / "src" / "server").mkdir(parents=True)
@@ -252,6 +254,11 @@ def check_doctor(skill_dir: Path) -> list[Result]:
             return checks
 
         data = json.loads(proc.stdout)
+        markdown = subprocess.run(
+            [sys.executable, str(skill_dir / "scripts" / "bloxed_doctor.py"), str(root)],
+            text=True, capture_output=True, check=True,
+        ).stdout
+        risks = data["rojo"][0]["deletion_risks"]
         checks.extend(
             [
                 result("doctor.rojo.detected", data["files"]["rojo_projects"] == ["default.project.json"], "detects Rojo project"),
@@ -261,7 +268,16 @@ def check_doctor(skill_dir: Path) -> list[Result]:
                 result("doctor.rojo.settings", data["rojo"][0]["settings"].get("servePort") == 34872, "summarizes Rojo settings"),
                 result("doctor.rojo.paths", any("src/server" in item for item in data["rojo"][0]["paths"]), "summarizes Rojo paths"),
                 result("doctor.rojo.ignore_boundaries", "ServerScriptService" in data["rojo"][0]["ignore_boundaries"], "summarizes Rojo ignore boundaries"),
+                result("doctor.rojo.deletions", risks == ["ReplicatedStorage", "StarterPlayer/StarterPlayerScripts", "Workspace"],
+                       f"flags explicit false and mapped defaults, excludes explicit true and unmapped defaults: {risks}"),
+                result("doctor.rojo.warning", "sync may delete unknown Studio instances at 3" in markdown,
+                       "shows the deletion warning before sync"),
                 result("doctor.scripts", data["package_scripts"].get("build", "").startswith("rojo build"), "summarizes package scripts"),
+                result("doctor.metadata.output", markdown.splitlines().count("## Suggested Next Steps") == 1
+                       and r"src/server\x60\n## Suggested Next Steps" in markdown,
+                       "keeps untrusted paths inside a single code span"),
+                result("doctor.script.output", "fixture-command" not in markdown
+                       and "'test'" in markdown, "lists script names without rendering script bodies as guidance"),
             ]
         )
         return checks

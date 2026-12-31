@@ -34,15 +34,16 @@ If live browsing is unavailable, say the docs were not refreshed and use the pin
 2. Identify the project files, toolchain manifests, package scripts, generated artifacts, and place/model files.
 3. Determine whether the task needs docs, local CLI help, Studio sync, a file build, sourcemaps, or only file edits.
 4. Fetch the relevant current Rojo page before editing exact project fields or relying on sync mapping behavior.
-5. Prefer existing scripts or pinned toolchain commands over global commands.
-6. Make the smallest coherent change to the project file or source tree.
+5. Inspect scripts and hooks for sync, upload or deployment side effects before using them. Prefer reviewed local checks or pinned toolchain commands.
+6. Check the [sync safeguards](#stable-guardrails) before changing mapped files or project settings. Make the smallest coherent change.
 7. Validate with the repo's existing command first; otherwise use the pinned Rojo CLI after checking its help.
 8. Report which docs page or CLI help was used for exact behavior.
 
 ## Stable Guardrails
 
 - Do not run `rojo upload` or publish-like commands without explicit user approval and the correct authenticated context.
-- Treat any setting that lets Rojo delete unknown Studio instances as a data-loss boundary; confirm the intended ownership boundary first.
+- Before editing a watched path or connecting a plugin, identify the actual sync target and compare the proposed tree with Studio. Include removals caused by moves, renames and unknown instances. The doctor's deletion warnings cover project mappings only. Check metadata, nested projects and the actual plugin diff too.
+- Apply [write safeguards](studio-mcp.md#safety-boundaries) to shared or borrowed destinations and potential deletions. If the impact cannot be previewed or exceeds approval, work in an unsynced copy and build offline.
 - Do not assume live sync covers every property or binary asset. If the task depends on exact Studio state, build/open a place file or verify in Studio.
 - Do not commit generated build files or sourcemaps unless the repo already tracks them.
 - Do not rename mapped files/folders casually; names often affect Roblox instance paths, imports, remotes, and saved references.

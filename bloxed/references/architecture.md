@@ -61,7 +61,7 @@ Carry a small server-owned context table through flows that cross remotes, persi
 - Track session ownership for player profiles.
 - Autosave on an interval, save on leave, and release locks reliably.
 - Design schema migrations and defaults before live launch.
-- Keep DataStore keys stable and documented. In a new store, key player data as a fixed prefix plus the numeric user ID, such as `User_123`, so [deletion requests](https://create.roblox.com/docs/cloud-services/data-stores/right-to-be-forgotten.md) can be automated. Do not rename keys in a live game without a migration, or players lose their saves.
+- Keep DataStore keys stable and documented. In a new store, key player data as a fixed prefix plus the numeric user ID, such as `User_123`, so [deletion requests](https://create.roblox.com/docs/cloud-services/data-stores/right-to-be-forgotten.md) can be automated. For key changes, test migration and rollback on isolated fixtures, verify returning players can load existing saves and preserve the old keys. Require [scoped approval](studio-mcp.md#safety-boundaries) before any live migration.
 
 Fetch current DataStore docs for quotas, budgets, versioning, metadata, and Open Cloud data operations.
 

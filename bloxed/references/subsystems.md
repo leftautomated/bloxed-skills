@@ -140,7 +140,8 @@ Use for lobbies, parties, reserved servers, ranked matchmaking, server browsers,
 
 Use for CI/CD, asset upload, experience configuration, external moderation tools, dashboards, data recovery, group/user operations, and webhooks.
 
-- Open Cloud is external HTTP, not an in-experience service. Use least-privilege keys, keep them out of clients and source control, and rotate compromised ones.
+- Use Open Cloud from an external server with least-privilege credentials. Keep keys out of clients, logs and source control. Report suspected exposure without printing the key.
+- Default to read-only inspection. Apply [write safeguards](studio-mcp.md#safety-boundaries) before any cloud write, including credential rotation. Verify the account, universe, resource and affected keys. Use an isolated fixture for tests.
 - Before adding a backend or database, follow [observability and external services](observability-external-services.md#native-first-decision) for when it is justified, the server boundary, idempotency, outage behavior and privacy.
 
 ## Observability, Analytics And Liveops
