@@ -66,10 +66,10 @@ function marks({ as, set, place: { position, from, to, across } }, at) {
   return [here, ...(SWARM.includes(as) ? [SIDES[set.EmissionDirection] ?? SIDES.Top] : [SIDES.Top, SIDES.Right, SIDES.Back]).map((side) => beside(here, side))]
 }
 
-/** Where a rebuilt thing is and how large. A block has a size of its own and then a turn, in degrees, as its Orientation has it. Anything else fills an upright box. */
+/** Where a rebuilt thing is and how large. A block or a decal has a size of its own and then a turn, in degrees, as its Orientation has it. Anything else fills an upright box. */
 function measured({ as, object }, pieces) {
   const mine = own(object, pieces).filter((each) => each.geometry), box = new THREE.Box3(), size = new THREE.Vector3(), at = new THREE.Vector3()
-  if (/Part$/.test(as) && mine.length === 1) {
+  if (/Part$|^Decal$/.test(as) && mine.length === 1) {
     const [{ geometry, matrixWorld }] = mine, turn = new THREE.Quaternion(), scale = new THREE.Vector3()
     geometry.computeBoundingBox()
     matrixWorld.decompose(at, turn, scale)

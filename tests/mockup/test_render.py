@@ -1348,6 +1348,16 @@ class Rebuilt(Page):
         self.assertRegex(" ".join(self.lost("zigzag")), "drawn by a shader.*Texture in set")
         self.assertEqual((self.lost("poster"), self.lost("done")), ([], []))
 
+    def test_a_decal_has_its_own_size_and_turn_and_says_when_its_glow_stays_behind(self):
+        body = ("const map = stage.texture(16, () => [1, 1, 1]), sign = (name, more, set) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 1), new THREE.MeshStandardMaterial({ map, ...more })); m.position.set(3, 2, 0); m.rotation.y = 0.5; stage.rebuilt(name, m, { as: 'Decal', set }) };"
+                "sign('dull', {}); sign('lit', { emissive: '#00aaff', emissiveMap: map }); sign('told', { emissive: '#00aaff', emissiveMap: map }, { EmissiveMaskContent: map, EmissiveStrength: 2 });")
+        self.mock(scene(SUN + BOX + body))
+        report = self.draw()
+        self.assertEqual((piece(report, "dull")["size"], piece(report, "dull")["orientation"]), ([2, 1, 0], [0, 28.65, 0]))
+        self.assertRegex(" ".join(self.lost("lit")), "glows.*EmissiveMaskContent")
+        self.assertEqual((self.lost("dull"), self.lost("told")), ([], []))
+        self.assertRegex(piece(report, "told")["set"]["EmissiveMaskContent"], r"^textures/.*\.png$")
+
     def test_a_picture_that_is_drawn_turned_or_mirrored_is_said(self):
         poster = ("const poster = (name, change) => { const map = stage.texture(16, () => [1, 0, 0]); map.wrapS = map.wrapT = THREE.RepeatWrapping; change(map);"
                   "const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ map })); m.position.set(3, 2, 0); stage.rebuilt(name, m, { as: 'Decal' }) };"

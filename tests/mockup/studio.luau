@@ -3,7 +3,7 @@
 	With a motion.luau it then plays that, and also prints where everything was at each of the moments the case asks for.
 
 	The instances, their properties and every type are lune's own, which it takes from Roblox. Only what needs a running Studio is stood in for here:
-	what is selected, the undo recordings, whether the game runs, where a model's pivot is, the texture that a new emitter or beam has, and single particles.
+	what is selected, the undo recordings, whether the game runs, where a model's pivot is, the texture that a new emitter, beam or decal has, how a decal glows, and single particles.
 	Its CFrame.lookAt faces the wrong way in 0.10.5, so do not trust a test that needs it.
 ]]
 local fs = require("@lune/fs")
@@ -79,6 +79,23 @@ roblox.implementMethod("PVInstance", "GetPivot", function(self)
 	return if self:IsA("BasePart") then self.CFrame else pivots[self.Name] or roblox.CFrame.new()
 end)
 
+--[[ lune 0.10.5 does not know that a decal can glow. Kept by name, because each look at an instance is another value. ]]
+for property, default in
+	{
+		EmissiveMaskContent = roblox.Content.none,
+		EmissiveStrength = 1,
+		EmissiveTint = roblox.Color3.new(1, 1, 1),
+	} :: { [string]: any }
+do
+	local glows: any = {}
+	roblox.implementProperty("Decal", property, function(self)
+		return if glows[self.Name] == nil then default else glows[self.Name]
+	end, function(self, value)
+		assert(typeof(value) == typeof(default), `{property} does not take a {typeof(value)}`)
+		glows[self.Name] = value
+	end)
+end
+
 local environment: any = { game = game, workspace = Workspace }
 for _, name in
 	{
@@ -100,8 +117,8 @@ end
 environment.Instance = {
 	new = function(class: string, parent: any)
 		local thing: any = roblox.Instance.new(class, parent)
-		if class == "ParticleEmitter" or class == "Beam" then
-			thing.Texture = if class == "Beam" then "" else "rbxasset://textures/particles/sparkles_main.dds"
+		if class == "ParticleEmitter" or class == "Beam" or class == "Decal" then
+			thing.Texture = if class == "ParticleEmitter" then "rbxasset://textures/particles/sparkles_main.dds" else ""
 		end
 		return thing
 	end,

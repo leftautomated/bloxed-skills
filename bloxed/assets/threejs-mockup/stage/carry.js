@@ -351,6 +351,9 @@ export async function exportPictures(stage, save) {
       else if (as === 'ParticleEmitter') piece.lost.push('has no Texture, and Roblox then draws its own sparkle: name a picture in set, even if it is a plain white one')
       else if (['Decal', 'Texture'].includes(as)) piece.lost.push(`has no picture, and a ${as} is nothing else: give its material a map, or name one as Texture in set`)
     }
+    if (as === 'Decal' && object && !['EmissiveMask', 'EmissiveMaskContent'].some((key) => key in set || pictures.has(key)) && own(object, stage.pieces).flatMap((each) => each.material ?? []).some(({ emissive, emissiveIntensity }) => emissive && emissiveIntensity * Math.max(...emissive) > 0)) {
+      piece.lost.push('glows, and only its picture is handed over: say where with EmissiveMaskContent in set, white where it glows, and how with EmissiveStrength and EmissiveTint')
+    }
     for (const [key, texture] of pictures) {
       if (!read(texture, 1, 1)) { piece.lost.push(`has a ${key} in set that only exists on the graphics card: paint it on a canvas, or save it beside scene.js`); continue }
       const print = await mark(texture, how)

@@ -57,6 +57,9 @@ Verify these against current docs before using or replacing them:
 - Legacy BodyMover classes: prefer constraint-based movers such as `AlignPosition`, `AlignOrientation`, `LinearVelocity`, `AngularVelocity`, and `VectorForce` where appropriate.
 - Animation loading: prefer `Animator:LoadAnimation` over deprecated humanoid loading patterns.
 - Chat: prefer modern `TextChatService` behavior when implementing chat-facing systems.
+- Interface visuals: prefer `UIGradient`, `UIShadow`, per-corner `UICorner` and `ParticleEmitter2D` over pictures of them. See [interface effects](subsystems.md#interface-effects).
+- Animation blending: prefer animation graphs and `AnimationTrack:SetParameter()` over `AdjustWeight`.
+- Streaming: prefer `ModelLevelOfDetail.SLIM` over `StreamingMesh`. It is in beta.
 - Audio: prefer `AudioPlayer`, `Wire` and related audio objects over `Sound`, `SoundGroup` and `SoundEffect` for new work.
 - Input: prefer `InputContext`, `InputAction` and `InputBinding` over `ContextActionService:BindAction` and `UserInputService.InputBegan` for gameplay actions.
 - Device checks: prefer `UserInputService.PreferredInput` over `TouchEnabled` or the last input type.

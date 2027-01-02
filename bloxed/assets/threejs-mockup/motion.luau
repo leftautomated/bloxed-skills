@@ -70,8 +70,16 @@ return function(model: Instance): (seconds: number) -> ()
 		end)
 	end
 
-	--[[ What build.luau gave it is its strongest. A light and smoke have a number for that, and particles and beams are more or less clear. ]]
+	--[[ What build.luau gave it is its strongest. A light and smoke have a number for that, and particles, beams and decals are more or less clear. ]]
 	local function swells(thing: any, track: any)
+		if thing:IsA("Decal") then
+			local clear = thing.Transparency
+			table.insert(steps, function(now: number)
+				local from, to, share = between(track, now)
+				thing.Transparency = 1 - (1 - clear) * (from + (to - from) * share)
+			end)
+			return
+		end
 		local number = if thing:IsA("Light") then "Brightness" elseif thing:IsA("Smoke") then "Opacity" else nil
 		local most, keys = if number then thing[number] else 0, if number then {} else thing.Transparency.Keypoints
 		table.insert(steps, function(now: number)
@@ -91,7 +99,7 @@ return function(model: Instance): (seconds: number) -> ()
 
 	local function comes(thing: any, shown: any)
 		local property, off: any = "Enabled", false
-		if thing:IsA("BasePart") then
+		if thing:IsA("BasePart") or thing:IsA("Decal") then
 			property, off = "Transparency", 1
 		end
 		local on, was: boolean? = thing[property], nil

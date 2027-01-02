@@ -34,6 +34,7 @@ local MADE = {
 	SpotLight = true,
 	SurfaceLight = true,
 	Beam = true,
+	Decal = true,
 }
 local SHARED = {
 	Lighting = true,
@@ -226,6 +227,10 @@ end
 
 --[[ One effect, light or beam. It goes in an Attachment that has the mockup's own numbers, or in an invisible part when it fills a space. ]]
 local function make(piece: any, holder: Part, kit: Model): boolean
+	if piece.as == "Decal" and not piece.size then
+		say(`{piece.name} is a Decal that is not a flat sheet facing its own Z: make it by hand.`)
+		return false
+	end
 	local thing: any, parent: Instance = Instance.new(piece.as), holder
 	thing.Name = piece.name
 	if piece.as == "Beam" then
@@ -246,6 +251,12 @@ local function make(piece: any, holder: Part, kit: Model): boolean
 			--[[ Its front looks down the Z axis, a quarter turn from where the X axis points. ]]
 			stands = standing(at, (vector(piece.look_at) - at).Unit) * CFrame.Angles(0, -math.pi / 2, 0)
 			thing.Face = Enum.NormalId.Front
+		end
+		if piece.as == "Decal" then
+			--[[ It lies on an invisible part, because one shows there too. A sheet in Three.js faces +Z, and that is the back of a part. ]]
+			local degrees = vector(piece.orientation or { 0, 0, 0 })
+			stands *= CFrame.fromEulerAnglesYXZ(math.rad(degrees.X), math.rad(degrees.Y), math.rad(degrees.Z))
+			thing.Face = Enum.NormalId.Back
 		end
 		if size.Magnitude > 0 or piece.as == "SurfaceLight" then
 			parent = invisible(piece.name, size, holder.CFrame * stands, kit)

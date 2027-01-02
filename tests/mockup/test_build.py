@@ -25,6 +25,7 @@ READ = {
     "SurfaceAppearance": ["ColorMapContent", "NormalMapContent", "EmissiveMaskContent", "AlphaMode", "EmissiveStrength", "EmissiveTint"],
     "ParticleEmitter": ["Texture", "Color", "Size", "Transparency", "Lifetime", "Rate", "Speed", "SpreadAngle", "Acceleration", "FlipbookLayout", "Orientation", "LightEmission", "Enabled", "LockedToPart"],
     "Beam": ["Texture", "Attachment0", "Attachment1", "Width0", "Color", "Transparency", "TextureSpeed", "FaceCamera", "Enabled"],
+    "Decal": ["Texture", "Face", "Color3", "Transparency", "EmissiveMaskContent", "EmissiveStrength", "EmissiveTint"],
     "Smoke": ["Opacity", "Enabled"], "PointLight": ["Brightness", "Range", "Color", "Shadows"], "SpotLight": ["Brightness", "Range", "Color", "Angle", "Face"], "SurfaceLight": ["Brightness", "Range", "Color", "Angle", "Face"],
     "Atmosphere": ["Density", "Color"], "BloomEffect": ["Intensity", "Size"], "Lighting": ["Ambient", "OutdoorAmbient", "EnvironmentSpecularScale"],
 }
@@ -236,6 +237,28 @@ class Places(Studio):
         self.assertEqual(sorted(each["parent"] for each in result.all("ParticleEmitter")), ["snow", "spark"])
         self.assertEqual(self.one(result, "Attachment", "spark")["parent"], "Ember lantern origin")
 
+    SIGN = {"size": [2, 1, 0], "set": {"Texture": "textures/sign.png", "EmissiveMaskContent": "textures/sign_glow.png", "EmissiveStrength": 4, "EmissiveTint": "#00aaff"}}
+
+    def test_a_decal_lies_where_the_sheet_was_and_glows(self):
+        """A plane in Three.js faces +Z, and that is the back of a part. Seen in Studio 0.751: the picture is upright there, and not mirrored."""
+        data = fx.handoff(rebuild=[fx.rebuilt("sign", "Decal", [-4, 1, 0], orientation=[-40, 30, 20], color=[200, 100, 50], **self.SIGN)])
+        result = self.studio(data, ids={"textures/sign.png": 11, "textures/sign_glow.png": 12})
+        sheet, sign = self.one(result, "Part", "sign"), self.one(result, "Decal", "sign")
+        self.assertEqual((sign["parent"], sheet["set"]["Transparency"], sheet["set"]["CanQuery"]), ("sign", 1, False))
+        self.assert_near(sheet["set"]["Size"], [2, 1, 0.05])
+        self.assert_near(sheet["at"], [-4, 1, 0])
+        self.assert_near([-v for v in sheet["ahead"]], [0.383, 0.643, 0.663], "the way Studio turns a part with this Orientation")
+        self.assertEqual({key: sign["set"][key] for key in ("Face", "Texture", "EmissiveMaskContent", "EmissiveStrength", "EmissiveTint", "Color3")},
+                         {"Face": "Back", "Texture": "rbxassetid://11", "EmissiveMaskContent": "rbxassetid://12", "EmissiveStrength": 4, "EmissiveTint": "#00aaff", "Color3": "#c86432"})
+
+    def test_a_decal_that_is_no_upright_sheet_is_left_to_them(self):
+        for size in (None, [2, 0, 2], [2, 2, 2]):
+            data = fx.handoff(rebuild=[fx.rebuilt("halo", "Decal", [0, 1, 0], **({"size": size} if size else {}))])
+            result = self.studio(data)
+            self.assertIn("halo is a Decal that is not a flat sheet facing its own Z: make it by hand.", result.said, size)
+            self.assertEqual(result.all("Decal"), [])
+            self.assertFalse(mockup.plays_itself(data["rebuild"][0]))
+
     def test_a_light_points_where_it_did(self):
         lights = [fx.rebuilt("lamp", "SpotLight", [0, 8, 0], look_at=[0, 0, 0]), fx.rebuilt("beamer", "SpotLight", [0, 2, 0], look_at=[4, 2, 3]),
                   fx.rebuilt("panel", "SurfaceLight", [0, 4, 0], turn=[-0.5, 0.5, 0.5, 0.5], three={"type": "RectAreaLight", "width": 3, "height": 2}),
@@ -342,8 +365,8 @@ class Whole(Studio):
         self.assertRegex(there.said, r"Atmosphere\.Density was 0\.4")
 
     def test_a_class_it_does_not_make_is_named(self):
-        result = self.studio(fx.handoff(rebuild=[fx.rebuilt("swoosh", "Trail"), fx.rebuilt("mark", "Decal")]))
-        for words in ("swoosh is a Trail, which this does not make", "mark is a Decal, which this does not make"):
+        result = self.studio(fx.handoff(rebuild=[fx.rebuilt("swoosh", "Trail"), fx.rebuilt("mark", "Highlight")]))
+        for words in ("swoosh is a Trail, which this does not make", "mark is a Highlight, which this does not make"):
             self.assertIn(words, result.said)
 
     def test_a_second_run_takes_the_place_of_the_first(self):
@@ -448,6 +471,13 @@ class Motion(Studio):
                 self.assertAlmostEqual(key[1], 1 - 0.5 * much, 5)
             (_, first, _), (_, middle, spread), (_, last, _) = self.one(seen, "ParticleEmitter")["set"]["Transparency"]
             self.assert_near([first, middle, spread, last], [1, 1 - 0.8 * much, 0.1 * much, 1])
+
+    def test_a_decal_fades_comes_and_goes(self):
+        sign = fx.rebuilt("sign", "Decal", [0, 1, 0], size=[2, 1, 0], set={"Transparency": 0.2}, strength={"every": 1, "values": [1, 0.5]})
+        blink = fx.rebuilt("blink", "Decal", [0, 3, 0], size=[2, 1, 0], shown=[[0, 1]])
+        result = self.play(self.effects(sign, blink), [0, 1])
+        for name, expected in (("sign", [0.2, 0.6]), ("blink", [0, 1])):
+            self.assert_near([self.one(each, "Decal", name)["set"]["Transparency"] for each in result.played], expected, name)
 
     def test_an_effect_that_moves_takes_its_ends_and_its_space_along(self):
         half = math.sqrt(0.5)

@@ -40,7 +40,24 @@ Use for HUDs, menus, onboarding, shop UI, inventory, mobile controls, controller
 - For gameplay input use the [Input Action System](https://create.roblox.com/docs/input/input-action-system.md). Put `InputContext` instances in `ReplicatedStorage`, give each `InputAction` one `InputBinding` per device and link the touch binding to its `UIButton`. Use a higher `Priority` context with `Sink` to block gameplay keys while a menu is open.
 - Choose prompts and touch controls from `UserInputService.PreferredInput` and update them when it changes. `TouchEnabled` is also true on touchscreen laptops.
 - Respect safe areas.
+- Draw gradients, shadows and rounded corners with [native effects](#interface-effects) before exporting a picture of them. Pictures blur at other sizes and cannot be recolored or animated.
 - For ViewportFrame previews, verify actual supported visual features before relying on particles, beams, trails, or lighting assumptions.
+
+### Interface effects
+
+These work in published games. Check the linked page for current properties. The measurements are from Studio 0.751, so repeat one before a layout depends on it.
+
+| Effect | Use | Watch for |
+| --- | --- | --- |
+| Gradient | [`UIGradient`](https://create.roblox.com/docs/reference/engine/classes/UIGradient.md): `Type` is Linear, Radial, Elliptical or Conical, with `Scale`, `Offset` and `TileMode` | It multiplies what is under it, so make the frame white. At most 20 keypoints. A linear one ends at the edges, so a diagonal needs `Scale` to reach the corners. A conical one starts at the right. Blends come out lighter than in CSS: add stops between colors that are far apart |
+| Shadow or glow | [`UIShadow`](https://create.roblox.com/docs/reference/engine/classes/UIShadow.md), also on text and, with `Inset`, inside | `Spread` is both sides together, twice the CSS value. `BlurRadius` is the CSS blur. Several shadows stack by `ZIndex`. `UIScale` leaves the blur as it is |
+| Corners | [`UICorner`](https://create.roblox.com/docs/reference/engine/classes/UICorner.md): `CornerRadius`, or `TopLeftRadius` and the others for each corner | |
+| Particles | [`ParticleEmitter2D`](https://create.roblox.com/docs/ui/2D-particle-emitters.md) in any GuiObject. `Blend` 0 covers and 1 adds light | It draws over its parent whatever its `ZIndex`. For a glow behind a button, use a clear Frame beside the button with a lower `ZIndex`. Nothing clips it on a SurfaceGui or BillboardGui. Added light vanishes on a light button, so stay near 0.3 there |
+
+- Interfaces have no `mix-blend-mode` and no backdrop blur. Redraw those, or export a picture. A property tagged `NotBrowsable` in the API dump, such as those of `UIBlur` and the emitter's warp settings, is not released.
+- Leave particles out when `GuiService.ReducedMotionEnabled` is true. Send a reward burst with `:Emit(count)` and keep `Enabled` false.
+- Studio MCP's `screen_capture` leaves 2D particles out, and they only run in play. Capture the [Studio window in the background](studio-mcp.md#studio-session-ownership) to judge them.
+- The Bloxed app's MCP server writes these for you when it is connected: `bloxed_paper_codegen` from a design and `bloxed_ui_particles` for a sparkle, a burst or a glow.
 
 ### Player-facing actions
 
@@ -84,6 +101,8 @@ Use `world-building.md` for asset production choices, safe imported models, bloc
 Use for character animation, emotes, marker events, TweenService, particles, beams, trails, camera shake, sound, music, voice, and accessibility feedback.
 
 - Load and play animations through current Animator patterns.
+- For locomotion and layered states, drive an [animation graph](https://create.roblox.com/docs/animation/graph-editor.md) with `AnimationTrack:SetParameter()` instead of blending tracks with `AdjustWeight`. Somebody builds the graph in the Graph Editor, so give them your parameter names.
+- For signs, screens and runes that glow, use a [`Decal`](https://create.roblox.com/docs/reference/engine/classes/Decal.md) with `EmissiveMaskContent`, `EmissiveStrength` and `EmissiveTint`. It also shows on a part with `Transparency` 1. The glow is multiplied by the color map, so paint that light where it glows. The mask has to be an uploaded image or an EditableImage: with an `rbxasset://` file the whole decal disappears. Meshes glow the same way through `SurfaceAppearance`.
 - R15 characters use [`AnimationConstraint`](https://create.roblox.com/docs/reference/engine/classes/AnimationConstraint.md) joints when the Avatar Joint Upgrade is on. That is the default in new experiences and applies to every R15 game from February 18, 2027. `IsA("Motor6D")` checks miss them and writing `C0` or `C1` errors. Find the joint by class with a `Motor6D` fallback for R6 and saved rigs.
 - For procedural poses, multiply into `joint.Transform` on the client in `RunService.PreSimulation`. Prefer `IKControl` for look-at.
 - Use animation markers to synchronize hitboxes, sounds, VFX, and gameplay windows.

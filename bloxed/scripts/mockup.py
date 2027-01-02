@@ -86,7 +86,7 @@ REBUILT_AS = {
     "Decal", "Texture", "MaterialVariant", "SurfaceAppearance", "Terrain", "BillboardGui", "SurfaceGui", "ViewportFrame", "VideoFrame",
 }
 # What build.luau makes in the model it leaves behind, and what it changes only when told to, because a place has one of each.
-MADE = {"ParticleEmitter", "Fire", "Smoke", "Sparkles", "PointLight", "SpotLight", "SurfaceLight", "Beam"}
+MADE = {"ParticleEmitter", "Fire", "Smoke", "Sparkles", "PointLight", "SpotLight", "SurfaceLight", "Beam", "Decal"}
 SHARED = {"Lighting", "Atmosphere", "Sky", "Clouds", "BloomEffect", "BlurEffect", "ColorCorrectionEffect", "ColorGradingEffect", "DepthOfFieldEffect", "SunRaysEffect"}
 MAP_ROLES = {"baseColorTexture": "color", "metallicRoughnessTexture": "metalness and roughness", "normalTexture": "normal",
              "emissiveTexture": "emissive", "occlusionTexture": "occlusion"}
@@ -1363,6 +1363,8 @@ def known(piece):
     kind, three, found = piece["as"], piece.get("three") or {}, {}
     if piece.get("color") and kind in ("PointLight", "SpotLight", "SurfaceLight", "ParticleEmitter", "Beam", "Fire", "Smoke"):
         found["Color"] = hexed(piece["color"])
+    if piece.get("color") and kind == "Decal":
+        found["Color3"] = hexed(piece["color"])
     if three.get("distance"):
         found["Range"] = three["distance"]
     if three.get("angle") and kind == "SpotLight":
@@ -1372,6 +1374,12 @@ def known(piece):
         if piece.get("from") and not piece.get("across"):
             found["FaceCamera"] = True  # `across` is for one that does not
     return found
+
+
+def made(piece):
+    """Whether build.luau makes this: a Beam has to have its ends, and a Decal has to be a sheet that faces its own Z, as a plane does."""
+    size = piece.get("size") or [0, 0, 0]
+    return piece["as"] in MADE and not (piece["as"] == "Beam" and not piece.get("from")) and not (piece["as"] == "Decal" and not (size[0] > 0.01 and size[1] > 0.01 and size[2] <= 0.01))
 
 
 def studio(data):
@@ -1387,8 +1395,8 @@ def studio(data):
     pieces = [{"name": book["name"], "as": "ParticleEmitter", "at": book["center"], "set": {"Texture": book["file"], **book["emitter"]}} for book in data["flipbooks"]]
     for piece in data["rebuild"]:
         three = piece.get("three") or {}
-        size = [three.get("width") or 0, three.get("height") or 0, 0] if piece["as"] == "SurfaceLight" else piece.get("size") if piece["as"] == "ParticleEmitter" else None
-        where = {"at": piece.get("position"), "look_at": piece.get("look_at"), "turn": piece.get("turn"), "size": size if size and any(size) else None, **{key: piece.get(key) for key in ("from", "to", "across")}}
+        size = [three.get("width") or 0, three.get("height") or 0, 0] if piece["as"] == "SurfaceLight" else piece.get("size") if piece["as"] == "ParticleEmitter" or piece["as"] == "Decal" and made(piece) else None
+        where = {"at": piece.get("position"), "look_at": piece.get("look_at"), "turn": piece.get("turn"), "orientation": piece.get("orientation") if piece["as"] == "Decal" else None, "size": size if size and any(size) else None, **{key: piece.get(key) for key in ("from", "to", "across")}}
         pieces.append({"name": piece["name"], "as": piece["as"], **{key: value for key, value in where.items() if value is not None}, "set": {**known(piece), **(piece.get("set") or {})}})
     return {"name": data["title"], "parts": parts, "pieces": pieces}
 
@@ -1415,7 +1423,7 @@ def build_script(data, ids, answers=None):
 
 def plays_itself(piece):
     """Whether motion.luau can do what this rebuilt piece does over time. The rest is in no model, or waits for something that only the game knows."""
-    return piece["as"] in MADE and not (piece["as"] == "ParticleEmitter" and (piece.get("set") or {}).get("Enabled") is False)
+    return made(piece) and not (piece["as"] == "ParticleEmitter" and (piece.get("set") or {}).get("Enabled") is False)
 
 
 def motion_script(data):
@@ -1670,7 +1678,7 @@ def handoff_text(data):
             "Keep the skeleton and weights in model.glb together. Check the bind pose and scale in Studio.",
             f"Play the embedded action {cell(action)} and verify its timing and deformation. The setup script does not play animations." if action else "This is the rest pose without an animation."]))
     stands = "select the imported model" if model["parts"] else "select the part or model that it belongs to, or nothing to have it at the place's 0, 0, 0"
-    by_hand = [f"{piece['name']}, {'an' if piece['as'][0] in 'AEIO' else 'a'} {piece['as']}" for piece in data["rebuild"] if piece["as"] not in MADE | SHARED or piece["as"] == "Beam" and not piece.get("from")]
+    by_hand = [f"{piece['name']}, {'an' if piece['as'][0] in 'AEIO' else 'a'} {piece['as']}" for piece in data["rebuild"] if not made(piece) and piece["as"] not in SHARED]
     steps.append(("Run `build.luau`", [
         ("Put the asset IDs at the top of it. A picture that was uploaded as a Decal has two: the one of its Image counts. " if effects else "")
         + f"Stop the game, {stands}, and run the whole file in the Command Bar or through a Studio tool."
@@ -1707,7 +1715,7 @@ def handoff_text(data):
             does.setdefault((f"is there {spans(each['shown'])}", f"are there {spans(each['shown'])}"), []).append(name)
         if each.get("strength"):
             low, high = (number(round(v, 2)) for v in (min(each["strength"]["values"]), max(each["strength"]["values"])))
-            whole = ("the strength it has in `build.luau`", "the strength they have in `build.luau`") if each["as"] in MADE | SHARED else ("its full strength", "their full strength")
+            whole = ("the strength it has in `build.luau`", "the strength they have in `build.luau`") if made(each) or each["as"] in SHARED else ("its full strength", "their full strength")
             does.setdefault(tuple(f"{goes} between {low} and {high} times {of}" for goes, of in zip(("goes", "go"), whole)), []).append(name)
         if each.get("as") == "ParticleEmitter" and not plays_itself(each):
             does.setdefault(("waits for a script to call `Emit`", "wait for a script to call `Emit`"), []).append(name)
