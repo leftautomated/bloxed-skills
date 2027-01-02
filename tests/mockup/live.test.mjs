@@ -259,13 +259,23 @@ test('points are as large in any window as in the pictures that are handed over'
 test('slow motion plays at a quarter of the speed', { skip }, async () => {
   settings({ seconds: 20 })
   await page.load()
-  const ran = () => page.read(`(async () => { const at = () => [parseFloat(document.querySelector('.clock').textContent), performance.now() / 1000]; ${FRAME}
-    const [t, now] = at(); await new Promise((resolve) => setTimeout(resolve, 1200)); await new Promise(requestAnimationFrame); const [u, later] = at(); return (u - t) / (later - now) })()`)
+  // A frame moves the clock by a tenth of a second at most, so on a computer that draws fewer than ten a second it falls behind a real one. This counts as it does.
+  const ran = () => page.read(`new Promise((resolve) => {
+    const clock = () => parseFloat(document.querySelector('.clock').textContent)
+    let began, last, due = 0
+    requestAnimationFrame(function frame(at) {
+      if (last === undefined) began = clock()
+      else due += Math.min(0.1, (at - last) / 1000)
+      last = at
+      if (due < 1) requestAnimationFrame(frame)
+      else resolve((clock() - began) / due)
+    })
+  })`)
   const usual = await ran()
   await page.press('Slow motion')
   assert.equal(await page.read(`document.querySelector('.bar [aria-pressed=true]')?.textContent`), 'Slow motion')
   const slow = await ran()
-  assert.ok(Math.abs(slow / usual - 0.25) < 0.08, `it ran at ${usual} and then at ${slow}`)
+  assert.ok(Math.abs(usual - 1) < 0.05 && Math.abs(slow - 0.25) < 0.05, `it ran at ${usual} and then at ${slow}`)
 })
 
 test('it says that it is building the scene, and counts one frame as one', { skip }, async () => {
